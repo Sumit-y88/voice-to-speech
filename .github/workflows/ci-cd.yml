@@ -1,3 +1,4 @@
+
 name: CI/CD to AWS
 
 on:
@@ -11,8 +12,10 @@ permissions:
 
 env:
   ECR_REPOSITORY: voice-to-speech
+  AWS_REGION: ap-south-1
 
 jobs:
+  # JOB 1: Lint and Test
   ci:
     name: Lint & Test
     runs-on: ubuntu-latest
@@ -36,11 +39,15 @@ jobs:
       - name: Run tests
         run: npm test
 
+  # JOB 2: Build and Push Docker Image
   build-and-push:
     name: Build & Push Docker Image to ECR
     needs: ci
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+
+    outputs:
+      registry: ${{ steps.login-ecr.outputs.registry }}
 
     steps:
       - name: Checkout code
@@ -51,17 +58,83 @@ jobs:
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-south-1
+          aws-region: ${{ env.AWS_REGION }}
 
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
 
-      - name: Build, tag, and push image to Amazon ECR
+      - name: Build, tag, and push image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
+          docker build \
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" \
+            -t "$ECR_REGISTRY/$ECR_REPOSITORY:latest" .
+
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
           docker push "$ECR_REGISTRY/$ECR_REPOSITORY:latest"
+
+  # JOB 3: Deploy to EC2
+  deploy:
+    name: Deploy to EC2
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Get ECR password
+        id: ecr-password
+        run: |
+          PASSWORD=$(aws ecr get-login-password --region "$AWS_REGION")
+          echo "::add-mask::$PASSWORD"
+          echo "password=$PASSWORD" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy application on EC2
+        uses: appleboy/ssh-action@v1.2.2
+        env:
+          ECR_REGISTRY: ${{ needs.build-and-push.outputs.registry }}
+          ECR_REPOSITORY: ${{ env.ECR_REPOSITORY }}
+          IMAGE_TAG: ${{ github.sha }}
+          ECR_PASSWORD: ${{ steps.ecr-password.outputs.password }}
+
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          envs: ECR_REGISTRY,ECR_REPOSITORY,IMAGE_TAG,ECR_PASSWORD
+
+          script: |
+            set -e
+
+            cd ~/voice-to-speech
+
+            echo "Pulling latest deployment configuration..."
+            git pull --ff-only origin main
+
+            echo "Logging into Amazon ECR..."
+            echo "$ECR_PASSWORD" | sudo docker login \
+              --username AWS \
+              --password-stdin "$ECR_REGISTRY"
+
+            export ECR_REGISTRY
+            export ECR_REPOSITORY
+            export IMAGE_TAG
+
+            echo "Pulling latest Docker image..."
+            sudo --preserve-env=ECR_REGISTRY,ECR_REPOSITORY,IMAGE_TAG \
+              docker compose pull app
+
+            echo "Restarting application..."
+            sudo --preserve-env=ECR_REGISTRY,ECR_REPOSITORY,IMAGE_TAG \
+              docker compose up -d --no-build --force-recreate app
+
+            echo "Deployment completed!"
+            sudo docker compose ps
