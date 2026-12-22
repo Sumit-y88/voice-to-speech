@@ -70,6 +70,7 @@ For deeper technical details, see:
 ## Folder Structure
 
 ```text
+├── .github/workflows/ci-cd.yml     # GitHub Actions CI & ECR push pipeline
 ├── docs/                           # Architecture, schema, API, and roadmap docs
 ├── src/
 │   ├── app/
@@ -191,6 +192,24 @@ docker compose down
 ```
 
 Open [http://localhost:3000](http://localhost:3000). Make sure your MongoDB Atlas Network Access list allows your current IP address.
+
+---
+
+## CI/CD & Deploying to AWS (GitHub Actions + ECR + App Runner)
+
+The workflow in [.github/workflows/ci-cd.yml](.github/workflows/ci-cd.yml) runs on `main` and `master`:
+
+1. **`ci` (Lint & Test):** Runs `npm ci`, `npm run lint`, and `npm test` on Node 22 for every push and pull request.
+2. **`build-and-push`:** On pushes to `main`/`master` after `ci` passes, builds the Docker image and pushes `:<commit-sha>` and `:latest` to Amazon ECR (`voice-to-speech`, region `ap-south-1`).
+
+### One-Time Setup
+
+1. Create an **Amazon ECR** repository named `voice-to-speech` (or update `ECR_REPOSITORY` and `aws-region` in `.github/workflows/ci-cd.yml`).
+2. Add these **GitHub Repository Secrets** (`Settings → Secrets and variables → Actions`):
+   - `AWS_ACCESS_KEY_ID`
+   - `AWS_SECRET_ACCESS_KEY`
+3. Create an **AWS App Runner** service from that ECR repository (`:latest`), enable **Automatic** deployment, set **Port** to `3000`, and add the environment variables from `.env.example` (setting `AUTH_URL` to your App Runner HTTPS URL).
+4. Ensure **MongoDB Atlas Network Access** allows connections from App Runner (e.g., `0.0.0.0/0` or a VPC connector/NAT).
 
 ---
 
