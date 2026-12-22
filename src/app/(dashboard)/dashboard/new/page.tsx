@@ -8,7 +8,12 @@ async function NewTranscriptionContent({
   searchParams: Promise<{ mode?: string }>;
 }) {
   const params = await searchParams;
-  const initialMode = params.mode === "upload" ? "upload" : "record";
+  const initialMode =
+    params.mode === "upload"
+      ? "upload"
+      : params.mode === "live"
+      ? "live"
+      : "record";
 
   return <RecordingWorkspace initialMode={initialMode} />;
 }
@@ -19,7 +24,7 @@ export default function NewTranscriptionPage({
   searchParams: Promise<{ mode?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-[520px] w-full rounded-sm" />}>
       <NewTranscriptionContent searchParams={searchParams} />
     </Suspense>
   );

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
 import {
   Mic,
   Pause,
@@ -11,7 +12,6 @@ import {
   Upload,
   Sparkles,
   Volume2,
-  ShieldCheck,
   AlertCircle,
   Loader2,
   CheckCircle2,
@@ -20,8 +20,9 @@ import {
   Clock,
   Globe,
   Radio,
-  Save,
+  BookmarkPlus,
   FileAudio,
+  AudioLines,
 } from "lucide-react";
 import { formatDuration, formatTimestamp, cn } from "@/lib/utils";
 import {
@@ -32,13 +33,6 @@ import { useAudioRecorder } from "@/hooks/use-audio-recorder";
 import { useLiveSpeechRecognition } from "@/hooks/use-live-speech-recognition";
 import type { ApiResponse, TranscriptRecord, TranscriptSegment } from "@/types";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/components/ui/toast";
 
@@ -52,10 +46,7 @@ interface TranscriptionResultData {
   segments: TranscriptSegment[];
 }
 
-const BAR_WEIGHTS = [
-  0.32, 0.52, 0.42, 0.85, 0.65, 1.0, 0.78, 0.48, 0.92, 0.95, 0.7, 0.45, 0.82,
-  0.9, 0.6, 0.38, 0.74, 0.86, 0.54, 0.36, 0.64, 0.8, 0.48, 0.3,
-];
+const SIDE_BARS = [0.45, 0.78, 0.6, 1.0, 0.5, 0.82, 0.62];
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) {
@@ -237,7 +228,7 @@ export function RecordingWorkspace({
 
       if (saveResponse.ok && savedPayload.success) {
         setJobState("completed");
-        toast.success("Transcript saved", "Opening your transcript workspace.");
+        toast.success("Note saved", "Opening your manuscript workspace.");
         router.push(`/transcripts/${savedPayload.data.id}`);
         router.refresh();
         return;
@@ -283,7 +274,7 @@ export function RecordingWorkspace({
         (await saveResponse.json()) as ApiResponse<TranscriptRecord>;
 
       if (saveResponse.ok && savedPayload.success) {
-        toast.success("Live transcript saved");
+        toast.success("Live note saved");
         router.push(`/transcripts/${savedPayload.data.id}`);
         router.refresh();
         return;
@@ -305,7 +296,7 @@ export function RecordingWorkspace({
     if (!result?.text) return;
     await navigator.clipboard.writeText(result.text);
     setCopied(true);
-    toast.success("Copied to clipboard");
+    toast.success("Transcript copied to clipboard");
     setTimeout(() => setCopied(false), 1800);
   };
 
@@ -325,263 +316,247 @@ export function RecordingWorkspace({
       : uploadError);
 
   const isBusy = jobState === "uploading" || jobState === "processing";
+  const isRecordingActive = mode === "record" && recorder.status === "recording";
 
-  const badgeInfo = (() => {
-    if (jobState === "uploading") return { label: "Uploading...", variant: "default" as const };
-    if (jobState === "processing") return { label: "Transcribing...", variant: "default" as const };
-    if (jobState === "completed") return { label: "Completed", variant: "success" as const };
+  const statusMeta = (() => {
+    if (jobState === "uploading")
+      return { label: "Uploading Audio", dot: "bg-vintage-burgundy" };
+    if (jobState === "processing")
+      return { label: "Transcribing Ink", dot: "bg-vintage-burgundy" };
+    if (jobState === "completed")
+      return { label: "Saved", dot: "bg-muted-olive" };
     if (mode === "live") {
       return liveSpeech.isListening
-        ? { label: "Listening", variant: "danger" as const }
-        : { label: "Ready", variant: "secondary" as const };
+        ? { label: "Listening", dot: "bg-vintage-burgundy" }
+        : { label: "Ready for Ink", dot: "bg-muted-olive" };
     }
     if (mode === "upload") {
-      if (uploadError) return { label: "Invalid File", variant: "danger" as const };
-      if (uploadedFile) return { label: "Audio Ready", variant: "default" as const };
-      return { label: "Ready", variant: "secondary" as const };
+      if (uploadError) return { label: "Invalid File", dot: "bg-danger" };
+      if (uploadedFile) return { label: "Audio Ready", dot: "bg-muted-olive" };
+      return { label: "Ready for Ink", dot: "bg-muted-olive" };
     }
     switch (recorder.status) {
       case "requesting":
-        return { label: "Requesting Mic", variant: "warning" as const };
+        return { label: "Requesting Mic", dot: "bg-warning" };
       case "recording":
-        return { label: "Recording", variant: "danger" as const };
+        return { label: "Recording Ink", dot: "bg-vintage-burgundy" };
       case "paused":
-        return { label: "Paused", variant: "warning" as const };
+        return { label: "Paused", dot: "bg-muted-olive" };
       case "recorded":
-        return { label: "Audio Ready", variant: "default" as const };
+        return { label: "Audio Ready", dot: "bg-muted-olive" };
       case "error":
-        return { label: "Mic Error", variant: "danger" as const };
+        return { label: "Mic Error", dot: "bg-danger" };
       default:
-        return { label: "Ready", variant: "secondary" as const };
+        return { label: "Ready for Ink", dot: "bg-muted-olive" };
     }
   })();
 
+  const liveTextCombined = `${liveSpeech.finalText}${
+    liveSpeech.interimText ? ` ${liveSpeech.interimText}` : ""
+  }`.trim();
+  const displayDuration =
+    mode === "live" ? liveSpeech.duration : recorder.duration;
+  const displayWords =
+    mode === "live"
+      ? liveTextCombined
+        ? liveTextCombined.split(/\s+/).length
+        : 0
+      : result?.text
+      ? result.text.trim().split(/\s+/).filter(Boolean).length
+      : 0;
+  const displayChars =
+    mode === "live" ? liveTextCombined.length : result?.text?.length ?? 0;
+
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Capture Studio
+    <div className="space-y-8">
+      {/* Editorial Greeting + Mode Switcher */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
+        <div className="text-center md:text-left">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-vintage-burgundy block mb-1">
+            I · Writing Desk
+          </span>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground leading-[1.1]">
+            Your thoughts, preserved in ink.
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Record from your microphone, upload an audio file, or dictate live.
+            Every spoken word deserves a place on paper.
           </p>
         </div>
 
-        <div className="inline-flex h-9 items-center rounded-lg bg-surface-elevated p-1 text-muted self-start">
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => handleModeSwitch("record")}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer disabled:opacity-50",
-              mode === "record"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted hover:text-foreground"
-            )}
-          >
-            <Mic className="h-3.5 w-3.5" />
-            Record
-          </button>
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => handleModeSwitch("upload")}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer disabled:opacity-50",
-              mode === "upload"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted hover:text-foreground"
-            )}
-          >
-            <Upload className="h-3.5 w-3.5" />
-            Upload
-          </button>
-          <button
-            type="button"
-            disabled={isBusy}
-            onClick={() => handleModeSwitch("live")}
-            className={cn(
-              "flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium transition-all cursor-pointer disabled:opacity-50",
-              mode === "live"
-                ? "bg-background text-foreground shadow-xs"
-                : "text-muted hover:text-foreground"
-            )}
-          >
-            <Radio className="h-3.5 w-3.5" />
-            Live Dictation
-          </button>
+        {/* Mode Tabs */}
+        <div className="inline-flex h-10 items-center self-center md:self-auto rounded-sm border border-faded-tan bg-antique-cream/80 p-1 text-muted">
+          {(
+            [
+              { id: "record", label: "Record", icon: Mic },
+              { id: "upload", label: "Upload", icon: Upload },
+              { id: "live", label: "Dictate", icon: Radio },
+            ] as const
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active = mode === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleModeSwitch(tab.id)}
+                className={cn(
+                  "pressable relative flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50",
+                  active
+                    ? "text-foreground"
+                    : "text-muted hover:text-foreground"
+                )}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="capture-mode-pill"
+                    transition={{ type: "spring", stiffness: 450, damping: 36 }}
+                    className="absolute inset-0 rounded-sm bg-ivory border border-faded-tan/80 shadow-xs"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="relative z-10 inline-flex items-center gap-1.5">
+                  <Icon className="h-3.5 w-3.5" />
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {activeError && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-500/35 bg-red-500/10 p-3.5 text-sm text-red-400"
+          className="flex items-start gap-2.5 rounded-sm border border-danger/35 bg-danger/10 p-3.5 text-sm text-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{activeError}</span>
         </div>
       )}
 
-      <Card className="overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
-          <div className="space-y-1">
-            <CardTitle>
-              {mode === "record"
-                ? "Microphone Recorder"
-                : mode === "upload"
-                ? "Audio File Upload"
-                : "Live Streaming Dictation"}
-            </CardTitle>
-            <CardDescription className="flex items-center gap-1.5 text-xs">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-              {mode === "record"
-                ? `Captures locally in your browser (${recorder.mimeType}).`
-                : mode === "upload"
-                ? `MP3, WAV, M4A, WebM, OGG, MP4 · Max ${MAX_AUDIO_FILE_SIZE_LABEL}`
-                : "Streams interim and final speech via browser Web Speech API."}
-            </CardDescription>
-          </div>
-          <Badge variant={badgeInfo.variant}>{badgeInfo.label}</Badge>
-        </CardHeader>
-
-        <CardContent className="pt-6 space-y-6">
-          {mode === "live" ? (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <select
-                    value={liveLanguage}
-                    onChange={(e) => setLiveLanguage(e.target.value)}
-                    disabled={liveSpeech.isListening}
-                    aria-label="Live dictation language"
-                    className="h-9 rounded-lg border border-border bg-background px-2.5 text-xs text-foreground"
-                  >
-                    <option value="en-IN">English (India / Hinglish)</option>
-                    <option value="en-US">English (US)</option>
-                    <option value="hi-IN">Hindi (hi-IN)</option>
-                    <option value="es-ES">Spanish (es-ES)</option>
-                    <option value="fr-FR">French (fr-FR)</option>
-                  </select>
-                  <span className="font-mono text-sm font-medium text-foreground">
-                    {formatDuration(liveSpeech.duration)}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {!liveSpeech.isListening ? (
-                    <Button
-                      onClick={() => liveSpeech.start(liveLanguage)}
-                      disabled={!liveSpeech.isSupported}
-                    >
-                      <Radio className="h-4 w-4" />
-                      Start Live Dictation
-                    </Button>
-                  ) : (
-                    <Button variant="destructive" onClick={liveSpeech.stop}>
-                      <Square className="h-4 w-4" />
-                      Stop
-                    </Button>
-                  )}
-                  {(liveSpeech.finalText || liveSpeech.interimText) && (
-                    <>
-                      <Button
-                        variant="outline"
-                        onClick={liveSpeech.reset}
-                        disabled={liveSpeech.isListening || isSavingLive}
-                      >
-                        Clear
-                      </Button>
-                      <Button
-                        onClick={handleSaveLiveTranscript}
-                        disabled={liveSpeech.isListening || isSavingLive}
-                      >
-                        {isSavingLive ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Save className="h-4 w-4" />
-                        )}
-                        Save Transcript
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-
-              <div className="min-h-[200px] rounded-2xl border border-border bg-background p-5 text-sm leading-relaxed">
-                {liveSpeech.finalText || liveSpeech.interimText ? (
-                  <p className="text-foreground whitespace-pre-wrap">
-                    {liveSpeech.finalText}
-                    <span className="text-accent italic">
-                      {liveSpeech.interimText}
-                    </span>
-                  </p>
-                ) : (
-                  <p className="text-muted">
-                    {liveSpeech.isSupported
-                      ? "Click Start Live Dictation and begin speaking. Words will stream here in real time."
-                      : "Your browser does not support the Web Speech API. Use Chrome/Edge or switch to Record."}
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : mode === "record" ? (
-            <div className="rounded-lg border border-border bg-background p-6 sm:p-8 flex flex-col items-center justify-center space-y-6">
-              <div className="text-center space-y-1">
-                <div className="font-mono text-4xl sm:text-5xl font-bold tracking-tight text-foreground">
-                  {formatDuration(recorder.duration)}
-                </div>
-                <p className="text-xs text-muted">
-                  {recorder.status === "recording"
-                    ? "Capturing live audio from your microphone"
-                    : recorder.status === "paused"
-                    ? "Recording paused — resume or stop when ready"
-                    : recorder.status === "recorded"
-                    ? "Recording captured — preview or transcribe below"
-                    : "Press Start Recording to capture audio"}
-                </p>
-              </div>
-
-              {/* Reactive Audio Waveform */}
-              <div
-                className="flex items-center justify-center gap-1.5 h-16 w-full max-w-md rounded-lg border border-border bg-surface-elevated/40 px-4"
-                aria-hidden="true"
-              >
-                {BAR_WEIGHTS.map((weight, idx) => {
-                  const pct =
-                    recorder.status === "recording"
-                      ? Math.max(
-                          14,
-                          Math.round(weight * (22 + recorder.audioLevel * 78))
-                        )
-                      : 18;
-                  return (
-                    <div
-                      key={idx}
-                      style={{ height: `${pct}%` }}
-                      className={cn(
-                        "w-1.5 rounded-full transition-all duration-75",
-                        recorder.status === "recording"
-                          ? "bg-foreground"
-                          : "bg-border-strong"
-                      )}
-                    />
-                  );
+      {/* Centerpiece: Stacked Vintage Ivory Paper Recording Page */}
+      <section className="paper-stack">
+        <article className="relative z-10 rounded-sm border border-faded-tan bg-ivory shadow-[var(--shadow-card)] p-5 sm:p-8 flex flex-col gap-6">
+          {/* Page Header */}
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-faded-tan pb-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-xs text-muted tabular-nums">
+                {new Date().toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
                 })}
+              </span>
+              <span className="text-faded-tan" aria-hidden="true">
+                ·
+              </span>
+              <span
+                role="status"
+                className="inline-flex items-center gap-1.5 rounded-full bg-antique-cream border border-faded-tan px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-foreground"
+              >
+                <span className={cn("h-2 w-2 rounded-full", statusMeta.dot)} />
+                {statusMeta.label}
+              </span>
+            </div>
+
+            <span className="font-mono text-xs text-muted tabular-nums">
+              {mode === "record"
+                ? "Folio Desk · Mic"
+                : mode === "upload"
+                ? "Folio Desk · Upload"
+                : "Folio Desk · Live"}
+            </span>
+          </header>
+
+          {/* Main Mode Surface */}
+          {mode === "record" && (
+            <div className="flex flex-col items-center justify-center gap-5 py-4 border-b border-faded-tan/70">
+              {/* Wax-Seal & Brass Ring Microphone Button */}
+              <button
+                type="button"
+                aria-label={
+                  isRecordingActive
+                    ? "Stop recording"
+                    : recorder.status === "paused"
+                    ? "Resume recording"
+                    : "Start recording"
+                }
+                onClick={() => {
+                  if (recorder.status === "idle" || recorder.status === "error") {
+                    resetTranscriptionState();
+                    recorder.startRecording();
+                  } else if (recorder.status === "recording") {
+                    recorder.stopRecording();
+                  } else if (recorder.status === "paused") {
+                    recorder.resumeRecording();
+                  }
+                }}
+                className="group relative w-24 h-24 rounded-full bg-parchment border-2 border-faded-tan shadow-[0_6px_18px_-4px_rgba(53,41,31,0.22)] flex items-center justify-center transform-gpu transition-transform duration-150 ease-out hover:scale-[1.03] active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vintage-burgundy cursor-pointer"
+              >
+                <span className="w-[72px] h-[72px] rounded-full bg-vintage-burgundy text-[#F7F1E6] border border-[#3C0705]/30 flex items-center justify-center transition-colors duration-150 group-hover:bg-burgundy-deep">
+                  {isRecordingActive ? (
+                    <AudioLines className="h-7 w-7" />
+                  ) : recorder.status === "requesting" ? (
+                    <Loader2 className="h-7 w-7 animate-spin" />
+                  ) : (
+                    <Mic className="h-7 w-7" />
+                  )}
+                </span>
+              </button>
+
+              {/* Waveform Bars & Bold Courier Prime Timer */}
+              <div
+                className={cn(
+                  "flex items-center gap-4",
+                  isRecordingActive && "is-recording"
+                )}
+              >
+                <div className="flex items-center gap-1 h-6" aria-hidden="true">
+                  {SIDE_BARS.map((w, i) => {
+                    const scale = isRecordingActive
+                      ? Math.max(0.35, w * (0.45 + recorder.audioLevel * 0.9))
+                      : 0.45 + (i % 3) * 0.16;
+                    return (
+                      <span
+                        key={i}
+                        style={{ transform: `scaleY(${scale})` }}
+                        className="wave-bar w-0.5 h-5 bg-vintage-burgundy/80 rounded-full"
+                      />
+                    );
+                  })}
+                </div>
+
+                <span className="font-mono text-lg font-bold text-foreground tabular-nums">
+                  {formatDuration(recorder.duration)}
+                </span>
+
+                <div className="flex items-center gap-1 h-6" aria-hidden="true">
+                  {[...SIDE_BARS].reverse().map((w, i) => {
+                    const scale = isRecordingActive
+                      ? Math.max(0.35, w * (0.45 + recorder.audioLevel * 0.9))
+                      : 0.45 + (i % 3) * 0.16;
+                    return (
+                      <span
+                        key={i}
+                        style={{ transform: `scaleY(${scale})` }}
+                        className="wave-bar w-0.5 h-5 bg-vintage-burgundy/80 rounded-full"
+                      />
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Studio Controls */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {/* Transport Controls */}
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 {(recorder.status === "idle" || recorder.status === "error") && (
                   <Button
-                    size="lg"
                     onClick={() => {
                       resetTranscriptionState();
                       recorder.startRecording();
                     }}
                   >
-                    <Mic className="h-4 w-4" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#F7F1E6]" />
                     {recorder.status === "error"
                       ? "Try Again"
                       : "Start Recording"}
@@ -589,44 +564,32 @@ export function RecordingWorkspace({
                 )}
 
                 {recorder.status === "requesting" && (
-                  <Button size="lg" disabled>
+                  <Button disabled>
                     <Loader2 className="h-4 w-4 animate-spin" />
-                    Requesting Microphone...
+                    Requesting Mic...
                   </Button>
                 )}
 
                 {recorder.status === "recording" && (
                   <>
-                    <Button
-                      variant="secondary"
-                      size="lg"
-                      onClick={recorder.pauseRecording}
-                    >
+                    <Button variant="secondary" onClick={recorder.pauseRecording}>
                       <Pause className="h-4 w-4" />
                       Pause
                     </Button>
-                    <Button
-                      variant="destructive"
-                      size="lg"
-                      onClick={recorder.stopRecording}
-                    >
+                    <Button variant="destructive" onClick={recorder.stopRecording}>
                       <Square className="h-4 w-4" />
-                      Stop Recording
+                      Stop
                     </Button>
                   </>
                 )}
 
                 {recorder.status === "paused" && (
                   <>
-                    <Button size="lg" onClick={recorder.resumeRecording}>
+                    <Button onClick={recorder.resumeRecording}>
                       <Play className="h-4 w-4" />
                       Resume
                     </Button>
-                    <Button
-                      variant="destructive"
-                      size="lg"
-                      onClick={recorder.stopRecording}
-                    >
+                    <Button variant="destructive" onClick={recorder.stopRecording}>
                       <Square className="h-4 w-4" />
                       Stop
                     </Button>
@@ -637,7 +600,7 @@ export function RecordingWorkspace({
                   recorder.status === "paused" ||
                   recorder.status === "recorded") && (
                   <Button
-                    variant="ghost"
+                    variant="secondary"
                     disabled={isBusy}
                     onClick={() => {
                       resetTranscriptionState();
@@ -645,12 +608,14 @@ export function RecordingWorkspace({
                     }}
                   >
                     <Trash2 className="h-4 w-4" />
-                    Cancel
+                    Clear
                   </Button>
                 )}
               </div>
             </div>
-          ) : (
+          )}
+
+          {mode === "upload" && (
             <label
               onDragOver={(e) => {
                 e.preventDefault();
@@ -659,27 +624,30 @@ export function RecordingWorkspace({
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               className={cn(
-                "flex flex-col items-center justify-center rounded-2xl border-2 border-dashed bg-background/70 p-12 text-center transition-all cursor-pointer",
+                "flex flex-col items-center justify-center rounded-sm border-2 border-dashed bg-paper-light/50 p-10 sm:p-12 text-center transition-colors cursor-pointer",
                 isDragging
-                  ? "border-accent bg-accent-subtle/40"
-                  : "border-border hover:border-border-strong"
+                  ? "border-vintage-burgundy bg-antique-cream/60"
+                  : "border-faded-tan hover:border-muted-brown"
               )}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-elevated text-foreground mb-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-faded-tan bg-parchment text-vintage-burgundy mb-4">
                 <FileAudio className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-foreground">
+              <p className="font-display text-xl font-semibold text-foreground">
                 {uploadedFile
                   ? `${uploadedFile.name} (${formatFileSize(uploadedFile.size)})`
-                  : "Drag & drop your audio file here, or click to browse"}
+                  : "Drop an audio file onto the desk, or click to browse"}
               </p>
-              <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+              <p className="mt-1 text-xs text-muted">
+                Verified client- and server-side with magic-byte checks.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
                 {["MP3", "WAV", "M4A", "WebM", "OGG"].map((fmt) => (
                   <Badge key={fmt} variant="secondary">
                     {fmt}
                   </Badge>
                 ))}
-                <Badge variant="default">Max {MAX_AUDIO_FILE_SIZE_LABEL}</Badge>
+                <Badge>Max {MAX_AUDIO_FILE_SIZE_LABEL}</Badge>
               </div>
               <input
                 ref={fileInputRef}
@@ -692,29 +660,88 @@ export function RecordingWorkspace({
             </label>
           )}
 
-          {/* Playback & Transcribe Controls */}
+          {mode === "live" && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-faded-tan/70">
+              <div className="flex items-center gap-3">
+                <select
+                  value={liveLanguage}
+                  onChange={(e) => setLiveLanguage(e.target.value)}
+                  disabled={liveSpeech.isListening}
+                  aria-label="Live dictation language"
+                  className="h-9 rounded-sm border border-faded-tan bg-paper-light/60 px-2.5 text-xs text-foreground"
+                >
+                  <option value="en-IN">English (India / Hinglish)</option>
+                  <option value="en-US">English (US)</option>
+                  <option value="hi-IN">Hindi (hi-IN)</option>
+                  <option value="es-ES">Spanish (es-ES)</option>
+                  <option value="fr-FR">French (fr-FR)</option>
+                </select>
+                <span className="font-mono text-sm font-bold text-foreground tabular-nums">
+                  {formatDuration(liveSpeech.duration)}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {!liveSpeech.isListening ? (
+                  <Button
+                    onClick={() => liveSpeech.start(liveLanguage)}
+                    disabled={!liveSpeech.isSupported}
+                  >
+                    <Radio className="h-4 w-4" />
+                    Start Dictation
+                  </Button>
+                ) : (
+                  <Button variant="destructive" onClick={liveSpeech.stop}>
+                    <Square className="h-4 w-4" />
+                    Stop
+                  </Button>
+                )}
+                {(liveSpeech.finalText || liveSpeech.interimText) && (
+                  <>
+                    <Button
+                      variant="secondary"
+                      onClick={liveSpeech.reset}
+                      disabled={liveSpeech.isListening || isSavingLive}
+                    >
+                      Clear Text
+                    </Button>
+                    <Button
+                      variant="olive"
+                      onClick={handleSaveLiveTranscript}
+                      disabled={liveSpeech.isListening || isSavingLive}
+                    >
+                      {isSavingLive ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <BookmarkPlus className="h-4 w-4" />
+                      )}
+                      Save Note
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Playback & Transcribe Controls for Ready Audio */}
           {hasReadyAudio && activeAudioUrl && (
-            <div className="rounded-2xl border border-border bg-surface-elevated/60 p-4 space-y-4">
+            <div className="rounded-sm border border-faded-tan bg-antique-cream/55 p-4 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-ivory border border-faded-tan text-vintage-burgundy shrink-0">
                     <Volume2 className="h-4 w-4" />
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium text-foreground truncate">
                       {mode === "upload" && uploadedFile
                         ? uploadedFile.name
-                        : `Microphone recording (${formatDuration(
-                            recorder.duration
-                          )})`}
+                        : `Microphone recording (${formatDuration(recorder.duration)})`}
                     </p>
-                    <p className="text-xs text-muted">
+                    <p className="font-mono text-[11px] text-muted truncate">
                       {mode === "upload" && uploadedFile
                         ? formatFileSize(uploadedFile.size)
                         : recorder.audioBlob
-                        ? `${formatFileSize(recorder.audioBlob.size)} · ${
-                            recorder.mimeType
-                          }`
+                        ? `${formatFileSize(recorder.audioBlob.size)} · ${recorder.mimeType}`
                         : null}
                     </p>
                   </div>
@@ -726,7 +753,7 @@ export function RecordingWorkspace({
                     onChange={(e) => setLanguage(e.target.value)}
                     disabled={isBusy}
                     aria-label="Audio language"
-                    className="h-9 rounded-lg border border-border bg-surface px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-50"
+                    className="h-9 rounded-sm border border-faded-tan bg-ivory px-2.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vintage-burgundy/50 disabled:opacity-50"
                   >
                     <option value="auto">Auto-detect language</option>
                     <option value="en">English (en)</option>
@@ -735,18 +762,20 @@ export function RecordingWorkspace({
                     <option value="fr">French (fr)</option>
                     <option value="de">German (de)</option>
                   </select>
+
                   <label className="inline-flex items-center gap-1.5 text-xs text-muted cursor-pointer px-1">
                     <input
                       type="checkbox"
                       checked={diarize}
                       onChange={(e) => setDiarize(e.target.checked)}
                       disabled={isBusy}
-                      className="rounded border-border bg-surface accent-accent"
+                      className="rounded-sm border-faded-tan accent-vintage-burgundy"
                     />
                     <span>Identify speakers</span>
                   </label>
+
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     disabled={isBusy}
                     onClick={() => {
                       resetTranscriptionState();
@@ -759,18 +788,17 @@ export function RecordingWorkspace({
                   >
                     Discard
                   </Button>
+
                   <Button disabled={isBusy} onClick={handleSaveAndTranscribe}>
                     {isBusy ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
-                        {jobState === "uploading"
-                          ? "Uploading..."
-                          : "Transcribing..."}
+                        {jobState === "uploading" ? "Uploading..." : "Transcribing..."}
                       </>
                     ) : (
                       <>
                         <Sparkles className="h-4 w-4" />
-                        Transcribe Audio
+                        Transcribe to Ink
                       </>
                     )}
                   </Button>
@@ -785,67 +813,113 @@ export function RecordingWorkspace({
               />
             </div>
           )}
-        </CardContent>
-      </Card>
 
-      {/* Fallback result view if save failed */}
-      {result && (
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
-            <div className="space-y-1">
-              <CardTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                Transcription Result
-              </CardTitle>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-                <span className="inline-flex items-center gap-1 uppercase">
-                  <Globe className="h-3.5 w-3.5" />
-                  {result.language}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Clock className="h-3.5 w-3.5" />
-                  {formatDuration(result.duration)}
-                </span>
-              </div>
+          {/* Ruled Live Typewriter Manuscript Canvas */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
+                Live Typewriter Manuscript
+              </span>
+              <span className="font-mono text-[11px] text-muted">
+                Courier Prime · 16pt
+              </span>
             </div>
 
-            <Button variant="outline" size="sm" onClick={handleCopyResult}>
-              {copied ? (
-                <Check className="h-4 w-4 text-emerald-500" />
+            <div
+              className="journal-lines min-h-[200px] p-4 sm:p-6 bg-paper-light/60 border border-faded-tan/80 rounded-sm font-mono text-[15px] sm:text-[16px] leading-[29px] text-foreground"
+              aria-live="polite"
+            >
+              {mode === "live" ? (
+                liveSpeech.finalText || liveSpeech.interimText ? (
+                  <p className="whitespace-pre-wrap">
+                    {liveSpeech.finalText}
+                    <span className="text-vintage-burgundy italic">
+                      {liveSpeech.interimText}
+                    </span>
+                    <span className="ink-cursor" aria-hidden="true" />
+                  </p>
+                ) : (
+                  <p className="text-muted italic">
+                    {liveSpeech.isSupported
+                      ? "Your words will find their way onto this page..."
+                      : "Your browser does not support Web Speech dictation. Switch to Record or Upload."}
+                    <span className="ink-cursor" aria-hidden="true" />
+                  </p>
+                )
+              ) : result?.text ? (
+                <p className="whitespace-pre-wrap">
+                  {result.text}
+                  <span className="ink-cursor" aria-hidden="true" />
+                </p>
               ) : (
-                <Copy className="h-4 w-4" />
+                <p className="text-muted italic">
+                  {isBusy
+                    ? "Transcribing your recording onto the page..."
+                    : "Your words will find their way onto this page..."}
+                  <span className="ink-cursor" aria-hidden="true" />
+                </p>
               )}
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          </CardHeader>
+            </div>
+          </div>
 
-          <CardContent className="pt-5 space-y-5">
-            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
-              {result.text || "No speech detected in the audio."}
-            </p>
+          {/* Paper Footer: Metrics & Quick Copy */}
+          <footer className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-faded-tan">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-muted tabular-nums">
+              <span>{displayWords} words</span>
+              <span className="text-faded-tan" aria-hidden="true">·</span>
+              <span>{displayChars} characters</span>
+              <span className="text-faded-tan" aria-hidden="true">·</span>
+              <span>{formatDuration(displayDuration)} duration</span>
+            </div>
 
-            {result.segments.length > 0 && (
-              <div className="space-y-2 border-t border-border pt-4">
-                <h4 className="text-xs font-medium uppercase tracking-wider text-muted">
-                  Timestamped Segments
-                </h4>
-                <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
-                  {result.segments.map((seg) => (
-                    <div
-                      key={seg.id}
-                      className="flex items-start gap-3 rounded-lg border border-border/70 bg-background/60 p-2.5 text-sm"
-                    >
-                      <span className="font-mono text-xs text-accent shrink-0 mt-0.5">
-                        {formatTimestamp(seg.start)}
-                      </span>
-                      <span className="text-foreground">{seg.text}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+            {result?.text && (
+              <Button variant="secondary" size="sm" onClick={handleCopyResult}>
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-muted-olive" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+                {copied ? "Copied" : "Copy Transcript"}
+              </Button>
             )}
-          </CardContent>
-        </Card>
+          </footer>
+        </article>
+      </section>
+
+      {/* Fallback timestamped segments if save failed after transcription */}
+      {result && result.segments.length > 0 && (
+        <article className="rounded-sm border border-faded-tan bg-ivory p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-faded-tan pb-3">
+            <h2 className="font-display text-xl font-semibold text-foreground inline-flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 text-muted-olive" />
+              Timestamped Segments
+            </h2>
+            <div className="flex items-center gap-3 font-mono text-xs text-muted">
+              <span className="inline-flex items-center gap-1 uppercase">
+                <Globe className="h-3.5 w-3.5" />
+                {result.language}
+              </span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Clock className="h-3.5 w-3.5" />
+                {formatDuration(result.duration)}
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+            {result.segments.map((seg) => (
+              <div
+                key={seg.id}
+                className="flex items-start gap-3 rounded-sm border border-faded-tan/70 bg-paper-light/60 p-2.5 text-sm"
+              >
+                <span className="font-mono text-xs text-vintage-burgundy shrink-0 mt-0.5 tabular-nums">
+                  {formatTimestamp(seg.start)}
+                </span>
+                <span className="text-foreground">{seg.text}</span>
+              </div>
+            ))}
+          </div>
+        </article>
       )}
     </div>
   );

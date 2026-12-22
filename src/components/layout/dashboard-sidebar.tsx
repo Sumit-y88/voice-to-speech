@@ -4,121 +4,214 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
+import { AnimatePresence, motion } from "motion/react";
 import {
-  LayoutDashboard,
+  BookOpen,
   Mic,
   FileText,
   Star,
   Settings,
   X,
   LogOut,
-  Search,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
-import { BrandLogo } from "@/components/layout/brand-logo";
 import { DashboardHeader } from "@/components/layout/dashboard-header";
+import { PageTransition } from "@/components/ui/page-transition";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
-const workspaceNav = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { href: "/dashboard/new", label: "Capture Studio", icon: Mic },
+interface NavItem {
+  href: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  showCount?: boolean;
+}
+
+const primaryNav: NavItem[] = [
+  { href: "/dashboard", label: "Overview", icon: BookOpen },
+  { href: "/dashboard/new", label: "New Recording", icon: Mic },
+  {
+    href: "/dashboard/transcripts",
+    label: "My Transcripts",
+    icon: FileText,
+    showCount: true,
+  },
+  { href: "/dashboard/favorites", label: "Favorites", icon: Star },
 ];
 
-const libraryNav = [
-  { href: "/dashboard/transcripts", label: "All Transcripts", icon: FileText },
-  { href: "/dashboard/favorites", label: "Favorites", icon: Star },
+const secondaryNav: NavItem[] = [
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 
 interface DashboardShellProps {
   userName: string;
   userEmail: string;
+  transcriptCount?: number;
   children: React.ReactNode;
 }
 
 export function DashboardShell({
   userName,
   userEmail,
+  transcriptCount = 0,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [collapsed, setCollapsed] = React.useState(false);
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard";
     return pathname.startsWith(href);
   };
 
-  const renderGroup = (
-    label: string,
-    items: typeof workspaceNav
-  ) => (
-    <div className="space-y-1">
-      <p className="px-2.5 pb-1 text-[11px] font-medium tracking-wider uppercase text-muted">
-        {label}
-      </p>
-      {items.map((item) => {
-        const Icon = item.icon;
-        const active = isActive(item.href);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setMobileOpen(false)}
+  // Close mobile drawer on Escape
+  React.useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
+  const renderLink = (item: NavItem, isMobileDrawer: boolean) => {
+    const Icon = item.icon;
+    const active = isActive(item.href);
+    const pillLayoutId = isMobileDrawer
+      ? "sidebar-active-pill-mobile"
+      : "sidebar-active-pill-desktop";
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={() => setMobileOpen(false)}
+        title={collapsed && !isMobileDrawer ? item.label : undefined}
+        className={cn(
+          "pressable relative flex items-center justify-between gap-2.5 rounded-sm px-2.5 py-2 text-[13px] font-medium transition-colors duration-200",
+          active
+            ? "text-[#F7F1E6]"
+            : "text-muted hover:text-foreground hover:bg-antique-cream/80",
+          collapsed && !isMobileDrawer && "md:justify-center md:px-2"
+        )}
+      >
+        {active && (
+          <motion.span
+            layoutId={pillLayoutId}
+            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+            className="absolute inset-0 rounded-sm bg-vintage-burgundy"
+            aria-hidden="true"
+          />
+        )}
+
+        <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+          <Icon className="h-4 w-4 shrink-0 transition-transform duration-150" />
+          <span
             className={cn(
-              "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-surface-elevated text-foreground"
-                : "text-muted hover:text-foreground hover:bg-surface-elevated/60"
+              "truncate whitespace-nowrap transition-opacity duration-200",
+              collapsed && !isMobileDrawer && "md:hidden"
             )}
           >
-            <Icon className="h-4 w-4 shrink-0" />
-            <span>{item.label}</span>
-          </Link>
-        );
-      })}
-    </div>
-  );
-
-  const navContent = (
-    <div className="flex h-full flex-col justify-between p-3.5">
-      <div className="space-y-5">
-        <div className="flex items-center justify-between px-2 pt-1">
-          <BrandLogo href="/dashboard" />
-          <button
-            type="button"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close navigation menu"
-            className="lg:hidden rounded-md p-1.5 text-muted hover:text-foreground hover:bg-surface-elevated cursor-pointer"
+            {item.label}
+          </span>
+        </span>
+        {item.showCount && (
+          <span
+            className={cn(
+              "relative z-10 inline-flex items-center justify-center rounded-full px-1.5 py-0.5 font-mono text-[10px] tabular-nums border transition-colors duration-200",
+              active
+                ? "bg-[#F7F1E6]/20 text-[#F7F1E6] border-[#F7F1E6]/30"
+                : "bg-antique-cream text-foreground border-faded-tan",
+              collapsed && !isMobileDrawer && "md:hidden"
+            )}
           >
-            <X className="h-4 w-4" />
-          </button>
+            {transcriptCount}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
+  const navContent = (isMobileDrawer = false) => (
+    <div className="flex h-full flex-col justify-between p-4 gap-6">
+      <div className="flex flex-col gap-4">
+        {/* Sidebar index header + collapse toggle */}
+        <div
+          className={cn(
+            "flex items-center justify-between gap-2 pb-3 border-b border-faded-tan",
+            collapsed && !isMobileDrawer && "md:justify-center"
+          )}
+        >
+          <span
+            className={cn(
+              "text-[11px] font-semibold uppercase tracking-[0.14em] text-muted whitespace-nowrap transition-opacity duration-200",
+              collapsed && !isMobileDrawer && "md:hidden"
+            )}
+          >
+            Index · Vol. IV
+          </span>
+          {isMobileDrawer ? (
+            <button
+              type="button"
+              onClick={() => setMobileOpen(false)}
+              aria-label="Close index drawer"
+              className="pressable rounded-sm p-1 text-muted hover:text-foreground hover:bg-antique-cream cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setCollapsed((prev) => !prev)}
+              aria-label={collapsed ? "Expand index sidebar" : "Collapse index sidebar"}
+              className="pressable hidden md:inline-flex items-center justify-center w-7 h-7 rounded-sm text-muted hover:text-foreground hover:bg-antique-cream cursor-pointer"
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="h-4 w-4" />
+              ) : (
+                <PanelLeftClose className="h-4 w-4" />
+              )}
+            </button>
+          )}
         </div>
 
-        <Link
-          href="/dashboard/transcripts"
-          onClick={() => setMobileOpen(false)}
-          className="flex items-center justify-between rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-muted hover:text-foreground hover:border-border-strong transition-colors"
-        >
-          <span className="inline-flex items-center gap-2">
-            <Search className="h-3.5 w-3.5" />
-            Search transcripts...
-          </span>
-          <kbd className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-muted">
-            /
-          </kbd>
-        </Link>
+        {/* Primary index navigation */}
+        <nav className="flex flex-col gap-1" aria-label="Journal sections">
+          {primaryNav.map((item) => renderLink(item, isMobileDrawer))}
+        </nav>
 
-        <nav className="space-y-5" aria-label="Dashboard navigation">
-          {renderGroup("Workspace", workspaceNav)}
-          {renderGroup("Library", libraryNav)}
+        {/* Ornamental divider */}
+        <div className="flex items-center gap-2 py-0.5">
+          <div className="h-px flex-1 bg-faded-tan" />
+          <span className="font-display text-xs text-muted" aria-hidden="true">
+            ✦
+          </span>
+          <div className="h-px flex-1 bg-faded-tan" />
+        </div>
+
+        {/* Secondary navigation */}
+        <nav className="flex flex-col gap-1" aria-label="Preferences">
+          {secondaryNav.map((item) => renderLink(item, isMobileDrawer))}
         </nav>
       </div>
 
-      <div className="border-t border-border pt-3 space-y-1.5">
-        <div className="flex items-center gap-2.5 px-2 py-1.5 rounded-md">
-          <Avatar name={userName} className="h-7 w-7 text-[11px]" />
-          <div className="min-w-0 flex-1">
+      {/* Bottom writer profile & colophon */}
+      <div className="space-y-3 pt-3 border-t border-faded-tan">
+        <div
+          className={cn(
+            "flex items-center gap-2.5",
+            collapsed && !isMobileDrawer && "md:justify-center"
+          )}
+        >
+          <Avatar name={userName} className="h-7 w-7 text-[11px] shrink-0" />
+          <div
+            className={cn(
+              "min-w-0 flex-1 transition-opacity duration-200",
+              collapsed && !isMobileDrawer && "md:hidden"
+            )}
+          >
             <p className="text-xs font-medium text-foreground truncate">
               {userName}
             </p>
@@ -127,45 +220,92 @@ export function DashboardShell({
             )}
           </div>
         </div>
+
         <button
           type="button"
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className="w-full flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+          title={collapsed && !isMobileDrawer ? "Sign Out" : undefined}
+          className={cn(
+            "pressable w-full flex items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-xs font-medium text-muted hover:text-foreground hover:bg-antique-cream cursor-pointer",
+            collapsed && !isMobileDrawer && "md:justify-center md:px-2"
+          )}
         >
-          <LogOut className="h-3.5 w-3.5" />
-          <span>Sign Out</span>
+          <LogOut className="h-3.5 w-3.5 shrink-0" />
+          <span className={cn(collapsed && !isMobileDrawer && "md:hidden")}>
+            Sign Out
+          </span>
         </button>
+
+        <div
+          className={cn(
+            "pt-2 border-t border-faded-tan/70 transition-opacity duration-200",
+            collapsed && !isMobileDrawer && "md:hidden"
+          )}
+        >
+          <p className="font-display italic text-sm text-foreground leading-snug">
+            “Speak naturally. Let the ink remember.”
+          </p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted mt-1">
+            VoNote Folio
+          </p>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen flex bg-background">
-      <aside className="hidden lg:block w-60 shrink-0 border-r border-border bg-sidebar">
-        <div className="sticky top-0 h-screen">{navContent}</div>
-      </aside>
+    <div className="min-h-screen flex flex-col desk-surface">
+      {/* Floating Dynamic Island Top Navigation */}
+      <DashboardHeader
+        userName={userName}
+        onOpenMobileMenu={() => setMobileOpen(true)}
+      />
 
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside className="relative z-10 w-64 max-w-[82vw] bg-sidebar border-r border-border h-full">
-            {navContent}
-          </aside>
-        </div>
-      )}
+      {/* Body: Collapsible Book-Index Sidebar + Main Writing Desk */}
+      <div className="flex-1 flex relative max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-20 gap-6 items-start">
+        {/* Desktop Collapsible Book-Index Sidebar */}
+        <aside
+          aria-label="Notebook index"
+          className={cn(
+            "hidden md:block shrink-0 sticky top-24 self-start min-h-[calc(100vh-7.5rem)] rounded-sm border border-faded-tan bg-ivory shadow-[0_6px_20px_-6px_rgba(53,41,31,0.10)] transition-[width] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] overflow-hidden",
+            collapsed ? "w-[68px]" : "w-60"
+          )}
+        >
+          {navContent(false)}
+        </aside>
 
-      <div className="flex-1 min-w-0 flex flex-col">
-        <DashboardHeader
-          userName={userName}
-          onOpenMobileMenu={() => setMobileOpen(true)}
-        />
-        <main className="flex-1">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-8">
+        {/* Mobile Slide-Out Drawer with Smooth Backdrop & Slide */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <div className="fixed inset-0 z-50 md:hidden flex">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+                className="fixed inset-0 bg-[#35291F]/45"
+                onClick={() => setMobileOpen(false)}
+                aria-hidden="true"
+              />
+              <motion.aside
+                aria-label="Notebook index"
+                initial={{ x: "-100%", opacity: 0.85 }}
+                animate={{ x: 0, opacity: 1 }}
+                exit={{ x: "-100%", opacity: 0.85 }}
+                transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 w-64 max-w-[82vw] bg-ivory border-r border-faded-tan h-full shadow-xl will-change-transform"
+              >
+                {navContent(true)}
+              </motion.aside>
+            </div>
+          )}
+        </AnimatePresence>
+
+        {/* Main Editorial Content Area with Page Transition */}
+        <main className="flex-1 min-w-0">
+          <PageTransition className="mx-auto max-w-4xl">
             {children}
-          </div>
+          </PageTransition>
         </main>
       </div>
     </div>

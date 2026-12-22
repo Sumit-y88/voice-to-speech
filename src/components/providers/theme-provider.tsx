@@ -12,18 +12,18 @@ interface ThemeContextValue {
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "voxnote-theme";
+const STORAGE_KEY = "vonote-theme";
 const listeners = new Set<() => void>();
 
 function getSnapshot(): Theme {
-  if (typeof window === "undefined") return "dark";
-  return window.localStorage.getItem(STORAGE_KEY) === "light"
-    ? "light"
-    : "dark";
+  if (typeof window === "undefined") return "light";
+  return window.localStorage.getItem(STORAGE_KEY) === "dark"
+    ? "dark"
+    : "light";
 }
 
 function getServerSnapshot(): Theme {
-  return "dark";
+  return "light";
 }
 
 function subscribe(callback: () => void) {

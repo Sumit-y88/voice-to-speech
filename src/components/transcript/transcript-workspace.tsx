@@ -515,7 +515,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
       {errorMessage && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-500/35 bg-red-500/10 p-3.5 text-sm text-red-400"
+          className="flex items-start gap-2.5 rounded-sm border border-danger/35 bg-danger/10 p-3.5 text-sm text-danger"
         >
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{errorMessage}</span>
@@ -529,7 +529,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             aria-label="Transcript title"
-            className="text-xl font-semibold tracking-tight bg-transparent border-transparent hover:border-border focus-visible:bg-surface px-2 -ml-2 max-w-2xl"
+            className="font-display text-2xl sm:text-3xl font-semibold tracking-tight bg-transparent border-transparent hover:border-faded-tan focus-visible:bg-ivory px-2 -ml-2 max-w-2xl"
           />
 
           <div className="flex flex-wrap items-center gap-2">
@@ -542,7 +542,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
               <Star
                 className={cn(
                   "h-3.5 w-3.5",
-                  isFavorite && "fill-amber-400 text-amber-400"
+                  isFavorite && "fill-vintage-burgundy text-vintage-burgundy"
                 )}
               />
               {isFavorite ? "Starred" : "Favorite"}
@@ -550,7 +550,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
 
             <Button variant="outline" size="sm" onClick={handleCopy}>
               {copied ? (
-                <Check className="h-3.5 w-3.5 text-emerald-500" />
+                <Check className="h-3.5 w-3.5 text-muted-olive" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
@@ -602,7 +602,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
               size="icon"
               onClick={() => setDeleteDialogOpen(true)}
               aria-label="Delete transcript"
-              className="text-red-400 hover:text-red-300 hover:bg-red-500/10"
+              className="text-danger hover:text-danger hover:bg-danger/10"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -639,7 +639,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
           </Badge>
           {isModifiedFromOriginal && <Badge variant="warning">Edited</Badge>}
           {statusMessage && (
-            <span className="text-emerald-500 font-medium">{statusMessage}</span>
+            <span className="text-muted-olive font-medium">{statusMessage}</span>
           )}
         </div>
       </div>
@@ -858,14 +858,14 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
               )}
 
               {aiError && (
-                <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-400">
+                <div className="flex items-start gap-2 rounded-sm border border-danger/35 bg-danger/10 p-3 text-xs text-danger">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{aiError}</span>
                 </div>
               )}
 
               <Tabs value={activeAiTab} onValueChange={setActiveAiTab}>
-                <TabsList className="w-full grid grid-cols-4">
+                <TabsList className="w-full grid grid-cols-2 sm:grid-cols-4 gap-1">
                   <TabsTrigger value="summary">Summary</TabsTrigger>
                   <TabsTrigger value="actions">Actions</TabsTrigger>
                   <TabsTrigger value="english">English</TabsTrigger>
@@ -951,7 +951,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
 
                   <div className="space-y-2.5 border-t border-border pt-4">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted flex items-center gap-1.5">
-                      <ListChecks className="h-3.5 w-3.5 text-emerald-500" />
+                      <ListChecks className="h-3.5 w-3.5 text-muted-olive" />
                       Action Items
                     </p>
                     {actionItems.length === 0 ? (
@@ -1060,7 +1060,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
                   )}
 
                   {correctError && (
-                    <div className="flex items-start gap-2 rounded-xl border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-400">
+                    <div className="flex items-start gap-2 rounded-sm border border-danger/35 bg-danger/10 p-3 text-xs text-danger">
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                       <span>{correctError}</span>
                     </div>
@@ -1078,7 +1078,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
                           onClick={handleCopyCorrected}
                         >
                           {copiedCorrected ? (
-                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            <Check className="h-3.5 w-3.5 text-muted-olive" />
                           ) : (
                             <Copy className="h-3.5 w-3.5" />
                           )}
@@ -1171,7 +1171,7 @@ export function TranscriptWorkspace({ transcript }: TranscriptWorkspaceProps) {
                   )}
 
                   {qaError && (
-                    <p className="rounded-xl border border-red-500/35 bg-red-500/10 p-2.5 text-xs text-red-400">
+                    <p className="rounded-sm border border-danger/35 bg-danger/10 p-2.5 text-xs text-danger">
                       {qaError}
                     </p>
                   )}

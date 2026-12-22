@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 interface DropdownMenuProps {
@@ -27,25 +28,38 @@ export function DropdownMenu({
         setOpen(false);
       }
     };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
     document.addEventListener("mousedown", handleOutside);
-    return () => document.removeEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [open]);
 
   return (
     <div ref={containerRef} className="relative inline-block text-left">
       <div onClick={() => setOpen((prev) => !prev)}>{trigger}</div>
-      {open && (
-        <div
-          role="menu"
-          onClick={() => setOpen(false)}
-          className={cn(
-            "absolute z-40 mt-2 min-w-[180px] rounded-xl border border-border bg-surface p-1.5 shadow-xl",
-            align === "right" ? "right-0" : "left-0"
-          )}
-        >
-          {children}
-        </div>
-      )}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            initial={{ opacity: 0, scale: 0.96, y: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -4 }}
+            transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            onClick={() => setOpen(false)}
+            className={cn(
+              "absolute z-40 mt-2 min-w-[180px] origin-top rounded-sm border border-faded-tan bg-ivory p-1.5 shadow-[var(--shadow-card)]",
+              align === "right" ? "right-0" : "left-0"
+            )}
+          >
+            {children}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -60,7 +74,7 @@ export function DropdownMenuItem({
       type="button"
       role="menuitem"
       className={cn(
-        "flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground hover:bg-surface-elevated transition-colors cursor-pointer text-left",
+        "pressable flex w-full items-center gap-2 rounded-sm px-2.5 py-2 text-xs font-medium text-foreground hover:bg-antique-cream cursor-pointer text-left",
         className
       )}
       {...props}

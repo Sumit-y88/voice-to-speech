@@ -16,38 +16,44 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const features = [
   {
+    folio: "Note I",
     icon: Mic,
-    title: "Studio Microphone Recording",
+    title: "Tactile Microphone Desk",
     description:
-      "Capture audio with pause, resume, live timer, and real-time microphone waveform feedback directly in your browser.",
+      "Capture audio with pause, resume, live timer, and subtle waveform feedback directly inside a quiet paper workspace.",
   },
   {
+    folio: "Note II",
     icon: Upload,
     title: "Validated Audio Uploads",
     description:
-      "Drag and drop MP3, WAV, M4A, WebM, or OGG recordings with client and server magic-byte validation.",
+      "Bring in MP3, WAV, M4A, WebM, or OGG recordings with client and server magic-byte signature verification.",
   },
   {
+    folio: "Note III",
     icon: Wand2,
     title: "Hinglish → Proper English",
     description:
-      "Convert code-mixed Hindi/Hinglish or spoken notes into clean, grammatical English while preserving your original text.",
+      "Convert code-mixed Hindi/Hinglish speech into clean, well-formed English while preserving your original draft.",
   },
   {
+    folio: "Note IV",
     icon: ListChecks,
     title: "Key Points & Action Items",
     description:
-      "Extract tasks, assignees, and deadlines with strict grounding so missing details are never hallucinated.",
+      "Extract tasks, assignees, and deadlines with strict grounding so unstated details are never invented.",
   },
   {
+    folio: "Note V",
     icon: MessageSquare,
-    title: "Grounded AI Chat",
+    title: "Grounded Page Q&A",
     description:
-      "Ask questions about any transcript and receive answers strictly grounded in the conversation.",
+      "Converse with any transcript and receive answers anchored strictly in the recorded manuscript.",
   },
   {
+    folio: "Note VI",
     icon: Search,
-    title: "Search, Filters & Exports",
+    title: "Archive, Filters & Export",
     description:
       "Edit with autosave, filter by date or language, star favorites, and export to TXT, PDF, or Word (.docx).",
   },
@@ -55,22 +61,22 @@ const features = [
 
 const steps = [
   {
-    step: "01",
-    title: "Record, Upload, or Dictate",
+    step: "I",
+    title: "Speak, Upload, or Dictate",
     description:
-      "Start a live microphone session, drop an audio file, or stream text with live dictation.",
+      "Press the wax-seal microphone, drop an audio file, or stream live text onto your ruled page.",
   },
   {
-    step: "02",
+    step: "II",
     title: "Transcribe with Whisper",
     description:
-      "Groq Whisper Large V3 Turbo converts speech into accurate, timestamped, multilingual text.",
+      "Groq Whisper Large V3 Turbo sets spoken words into accurate, timestamped, multilingual prose.",
   },
   {
-    step: "03",
-    title: "Analyze & Query with LangChain",
+    step: "III",
+    title: "Distill with LangChain",
     description:
-      "Background AI jobs stream live progress as they extract summaries, action items, and insights.",
+      "Background jobs stream live progress as they compose summaries, key points, and action items.",
   },
 ];
 
@@ -78,17 +84,17 @@ const aiCapabilities = [
   {
     title: "Structured Zod Outputs",
     description:
-      "Every summary, key point, and action item is validated against strict Zod schemas.",
+      "Every summary, key point, and action item is checked against strict schemas before it reaches paper.",
   },
   {
-    title: "Background Job Queue + SSE",
+    title: "Background Queue + SSE",
     description:
-      "Long-running AI analysis runs asynchronously with real-time progress bars.",
+      "Long-running AI analysis runs asynchronously with calm, live progress indicators.",
   },
   {
     title: "Long-Transcript RAG",
     description:
-      "Automatic TF-IDF cosine-similarity chunk retrieval scales Q&A to long recordings.",
+      "TF-IDF cosine-similarity chunk retrieval keeps Q&A sharp across lengthy recordings.",
   },
 ];
 
@@ -97,54 +103,64 @@ const useCases = [
     icon: Briefcase,
     title: "Meetings",
     description:
-      "Turn standups and architecture reviews into searchable notes with clear owner assignments.",
+      "Turn standups and reviews into crisp minutes with explicit owners and dates.",
   },
   {
     icon: GraduationCap,
     title: "Lectures",
     description:
-      "Capture long classes and review structured summaries, topics, and timestamped moments.",
+      "Capture long seminars and revisit structured takeaways and timestamped passages.",
   },
   {
     icon: Users,
     title: "Interviews",
     description:
-      "Transcribe candidate or user interviews and ask AI for exact quotes and takeaways.",
+      "Preserve candid conversations and recall exact quotes and insights in seconds.",
   },
   {
     icon: StickyNote,
-    title: "Personal Notes",
+    title: "Personal Folios",
     description:
-      "Speak naturally in English or Hinglish and convert messy thoughts into polished writing.",
+      "Speak naturally in English or Hinglish and let fleeting ideas settle into ink.",
   },
 ];
 
 export function LandingFeatures() {
   return (
     <>
-      <section id="features" className="py-20 border-b border-border/70">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section id="features" className="py-16 sm:py-20 border-b border-faded-tan">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              Everything you need to move from voice to clarity
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-vintage-burgundy block mb-2">
+              II · Instruments
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Everything you need to move from voice to ink
             </h2>
-            <p className="mt-3 text-muted text-sm sm:text-base">
-              Built like a modern productivity workspace—fast, distraction-free,
-              and backed by real AI pipelines.
+            <p className="mt-3 text-muted text-sm sm:text-base leading-relaxed">
+              An unhurried, literary workspace—backed by fast speech-to-text and
+              reliable LangChain pipelines.
             </p>
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map((feature) => {
+            {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
                 <Card
                   key={feature.title}
-                  className="hover:border-border-strong transition-colors"
+                  className={`transition-all duration-150 hover:-translate-y-0.5 flex flex-col justify-between ${
+                    index % 2 === 1 ? "bg-paper-light/60" : "bg-ivory"
+                  }`}
                 >
-                  <CardHeader>
-                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-accent-subtle text-accent">
-                      <Icon className="h-4 w-4" />
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-vintage-burgundy">
+                        {feature.folio}
+                      </span>
+                      <div className="flex h-8 w-8 items-center justify-center rounded-sm bg-antique-cream border border-faded-tan text-foreground">
+                        <Icon className="h-4 w-4" />
+                      </div>
                     </div>
                     <CardTitle>{feature.title}</CardTitle>
                   </CardHeader>
@@ -160,17 +176,17 @@ export function LandingFeatures() {
         </div>
       </section>
 
-      <section
-        id="how-it-works"
-        className="py-20 border-b border-border/70 bg-surface/40"
-      >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section id="how-it-works" className="py-16 sm:py-20 border-b border-faded-tan">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              How VoxNote works
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted block mb-2">
+              III · Process
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              How VoNote preserves a thought
             </h2>
             <p className="mt-3 text-muted text-sm sm:text-base">
-              Three clean steps from microphone capture to structured knowledge.
+              Three quiet steps from microphone capture to lasting manuscript.
             </p>
           </div>
 
@@ -178,12 +194,12 @@ export function LandingFeatures() {
             {steps.map((item) => (
               <div
                 key={item.step}
-                className="rounded-2xl border border-border bg-surface p-6 shadow-[var(--shadow-card)]"
+                className="rounded-sm border border-faded-tan bg-ivory p-6 shadow-[var(--shadow-card)]"
               >
-                <span className="font-mono text-xs font-semibold text-accent">
-                  STEP {item.step}
+                <span className="font-mono text-xs font-bold tracking-[0.16em] text-vintage-burgundy">
+                  CHAPTER {item.step}
                 </span>
-                <h3 className="mt-2 text-lg font-semibold text-foreground">
+                <h3 className="mt-2 font-display text-2xl font-semibold text-foreground">
                   {item.title}
                 </h3>
                 <p className="mt-2 text-sm text-muted leading-relaxed">
@@ -195,20 +211,20 @@ export function LandingFeatures() {
         </div>
       </section>
 
-      <section id="ai-capabilities" className="py-20 border-b border-border/70">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="rounded-2xl border border-border bg-surface p-8 sm:p-10 grid gap-8 lg:grid-cols-12 items-center">
+      <section id="ai-capabilities" className="py-16 sm:py-20 border-b border-faded-tan">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="rounded-sm border border-faded-tan bg-ivory p-6 sm:p-10 shadow-[var(--shadow-card)] grid gap-8 lg:grid-cols-12 items-center">
             <div className="lg:col-span-5 space-y-3">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
-                <Cpu className="h-4 w-4" />
-                AI Engineering
+              <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-vintage-burgundy">
+                <Cpu className="h-3.5 w-3.5" />
+                IV · Craftsmanship
               </div>
-              <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-                Reliable AI, not fragile prompts
+              <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+                Reliable AI, bound with care
               </h2>
               <p className="text-sm text-muted leading-relaxed">
-                Powered by LangChain.js, structured Zod schemas, and a
-                background job queue with live Server-Sent Events.
+                Beneath the cotton paper sits LangChain.js, strict Zod schemas,
+                and an asynchronous job queue with live Server-Sent Events.
               </p>
             </div>
 
@@ -216,10 +232,10 @@ export function LandingFeatures() {
               {aiCapabilities.map((cap) => (
                 <div
                   key={cap.title}
-                  className="rounded-xl border border-border bg-background/70 p-4 space-y-1.5"
+                  className="rounded-sm border border-faded-tan/80 bg-paper-light/60 p-4 space-y-2"
                 >
-                  <Sparkles className="h-4 w-4 text-accent" />
-                  <h3 className="text-sm font-semibold text-foreground">
+                  <Sparkles className="h-4 w-4 text-muted-olive" />
+                  <h3 className="font-display text-lg font-semibold text-foreground leading-snug">
                     {cap.title}
                   </h3>
                   <p className="text-xs text-muted leading-relaxed">
@@ -232,11 +248,14 @@ export function LandingFeatures() {
         </div>
       </section>
 
-      <section id="use-cases" className="py-20 border-b border-border/70">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <section id="use-cases" className="py-16 sm:py-20 border-b border-faded-tan">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
           <div className="max-w-2xl">
-            <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
-              Built for real-world conversations
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted block mb-2">
+              V · Archive
+            </span>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+              Made for thoughtful conversations
             </h2>
           </div>
 
@@ -244,9 +263,9 @@ export function LandingFeatures() {
             {useCases.map((item) => {
               const Icon = item.icon;
               return (
-                <Card key={item.title}>
-                  <CardHeader>
-                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-surface-elevated border border-border text-foreground">
+                <Card key={item.title} className="bg-ivory">
+                  <CardHeader className="pb-2">
+                    <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-sm bg-antique-cream border border-faded-tan text-vintage-burgundy">
                       <Icon className="h-4 w-4" />
                     </div>
                     <CardTitle>{item.title}</CardTitle>

@@ -1,46 +1,75 @@
 @import "tailwindcss";
 
 :root,
-html.dark {
-  --background: #09090b;
-  --sidebar: #09090b;
-  --surface: #0f0f12;
-  --surface-elevated: #18181b;
-  --border: #27272a;
-  --border-strong: #3f3f46;
-  --foreground: #fafafa;
-  --muted: #a1a1aa;
-  --primary: #fafafa;
-  --primary-foreground: #09090b;
-  --accent: #e4e4e7;
-  --accent-hover: #d4d4d8;
-  --accent-subtle: rgba(255, 255, 255, 0.08);
-  --secondary-accent: #a1a1aa;
-  --danger: #ef4444;
-  --success: #10b981;
-  --warning: #f59e0b;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+html.light {
+  /* VoNote Vintage Editorial Palette (Default) */
+  --parchment: #ede3d1;
+  --ivory: #f7f1e6;
+  --antique-cream: #e3d5bd;
+  --paper-light: #faf0dd;
+  --espresso: #35291f;
+  --muted-brown: #897966;
+  --faded-tan: #cdbb9e;
+  --vintage-burgundy: #873f38;
+  --burgundy-deep: #5e2924;
+  --muted-olive: #737451;
+  --ink-muted: #5c5649;
+
+  /* Semantic App Tokens */
+  --background: #ede3d1;
+  --sidebar: #f7f1e6;
+  --surface: #f7f1e6;
+  --surface-elevated: #e3d5bd;
+  --border: #cdbb9e;
+  --border-strong: #897966;
+  --foreground: #35291f;
+  --muted: #5c5649;
+  --primary: #873f38;
+  --primary-foreground: #f7f1e6;
+  --accent: #873f38;
+  --accent-hover: #3c0705;
+  --accent-subtle: rgba(135, 63, 56, 0.1);
+  --secondary-accent: #737451;
+  --danger: #93000a;
+  --success: #737451;
+  --warning: #8d4b00;
+  --shadow-card: 0 12px 32px -10px rgba(53, 41, 31, 0.12);
+  --shadow-pill: 0 12px 30px -8px rgba(53, 41, 31, 0.35);
 }
 
-html.light {
-  --background: #ffffff;
-  --sidebar: #fafafa;
-  --surface: #ffffff;
-  --surface-elevated: #f4f4f5;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --foreground: #09090b;
-  --muted: #71717a;
-  --primary: #18181b;
-  --primary-foreground: #fafafa;
-  --accent: #18181b;
-  --accent-hover: #27272a;
-  --accent-subtle: rgba(24, 24, 27, 0.07);
-  --secondary-accent: #52525b;
-  --danger: #dc2626;
-  --success: #059669;
-  --warning: #d97706;
-  --shadow-card: 0 1px 2px rgba(9, 9, 11, 0.05);
+html.dark {
+  /* Warm Espresso Folio (Dark Mode) */
+  --parchment: #1e1813;
+  --ivory: #282019;
+  --antique-cream: #342920;
+  --paper-light: #2e241c;
+  --espresso: #f3eadb;
+  --muted-brown: #a89986;
+  --faded-tan: #4a3c30;
+  --vintage-burgundy: #b55d54;
+  --burgundy-deep: #d47970;
+  --muted-olive: #989a70;
+  --ink-muted: #c2b5a3;
+
+  --background: #1e1813;
+  --sidebar: #251d17;
+  --surface: #282019;
+  --surface-elevated: #342920;
+  --border: #4a3c30;
+  --border-strong: #6e5c4c;
+  --foreground: #f3eadb;
+  --muted: #b8aa97;
+  --primary: #b55d54;
+  --primary-foreground: #faf4ea;
+  --accent: #b55d54;
+  --accent-hover: #c96f65;
+  --accent-subtle: rgba(181, 93, 84, 0.18);
+  --secondary-accent: #989a70;
+  --danger: #e06c6c;
+  --success: #989a70;
+  --warning: #d99a52;
+  --shadow-card: 0 12px 32px -10px rgba(0, 0, 0, 0.45);
+  --shadow-pill: 0 12px 30px -8px rgba(0, 0, 0, 0.55);
 }
 
 @theme inline {
@@ -61,17 +90,178 @@ html.light {
   --color-danger: var(--danger);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Named Editorial Tokens */
+  --color-parchment: var(--parchment);
+  --color-ivory: var(--ivory);
+  --color-antique-cream: var(--antique-cream);
+  --color-paper-light: var(--paper-light);
+  --color-espresso: var(--espresso);
+  --color-muted-brown: var(--muted-brown);
+  --color-faded-tan: var(--faded-tan);
+  --color-vintage-burgundy: var(--vintage-burgundy);
+  --color-burgundy-deep: var(--burgundy-deep);
+  --color-muted-olive: var(--muted-olive);
+  --color-ink-muted: var(--ink-muted);
+
+  /* Editorial Fonts */
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-courier-prime), "Courier Prime", ui-monospace, SFMono-Regular, monospace;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: hidden;
 }
 
+/* Handmade parchment desk background */
+.desk-surface {
+  background-color: var(--parchment);
+  background-image:
+    linear-gradient(
+      rgba(237, 227, 209, 0.88),
+      rgba(237, 227, 209, 0.92)
+    ),
+    url("/images/paper-texture.png");
+  background-size: 560px auto;
+  background-repeat: repeat;
+}
+
+html.dark .desk-surface {
+  background-color: var(--parchment);
+  background-image:
+    linear-gradient(rgba(30, 24, 19, 0.94), rgba(30, 24, 19, 0.96)),
+    url("/images/paper-texture.png");
+  background-size: 560px auto;
+  background-repeat: repeat;
+}
+
+/* Ruled cotton-paper lines for typewriter manuscript */
+.journal-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 28px,
+    color-mix(in srgb, var(--faded-tan) 42%, transparent) 28px,
+    color-mix(in srgb, var(--faded-tan) 42%, transparent) 29px
+  );
+  background-position: 0 6px;
+}
+
+/* Stacked paper offset frame */
+.paper-stack {
+  position: relative;
+}
+
+.paper-stack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translate(6px, 6px);
+  background-color: var(--antique-cream);
+  border: 1px solid var(--faded-tan);
+  border-radius: 4px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@media (max-width: 639px) {
+  .paper-stack::before {
+    display: none;
+  }
+}
+
+/* Floating espresso Dynamic Island pill */
+.dynamic-island {
+  background-color: #35291f;
+  color: #f7f1e6;
+  border: 1px solid rgba(137, 121, 102, 0.35);
+  box-shadow: var(--shadow-pill);
+}
+
+html.dark .dynamic-island {
+  background-color: #140f0c;
+  color: #f3eadb;
+  border: 1px solid #4a3c30;
+}
+
+/* Typewriter blinking ink cursor */
+@keyframes ink-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.ink-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background-color: var(--vintage-burgundy);
+  vertical-align: text-bottom;
+  margin-left: 2px;
+  animation: ink-blink 1s step-end infinite;
+}
+
+/* Tactile recording waveform bars */
+@keyframes wave-pulse {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.wave-bar {
+  transform-origin: center;
+  transition: transform 150ms ease-out;
+}
+
+.is-recording .wave-bar {
+  animation: wave-pulse 0.85s ease-in-out infinite;
+}
+
+.is-recording .wave-bar:nth-child(2n) {
+  animation-delay: 0.15s;
+  animation-duration: 0.72s;
+}
+
+.is-recording .wave-bar:nth-child(3n) {
+  animation-delay: 0.32s;
+  animation-duration: 0.95s;
+}
+
+.is-recording .wave-bar:nth-child(4n) {
+  animation-delay: 0.45s;
+  animation-duration: 0.68s;
+}
+
+/* Subtle press-down feedback for clickable non-Button controls */
+.pressable {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    opacity 150ms ease-out;
+  will-change: transform;
+}
+
+.pressable:active {
+  transform: scale(0.95);
+}
+
+/* Smooth hover lift for folio cards */
+.card-lift {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease-out,
+    background-color 180ms ease-out,
+    border-color 180ms ease-out;
+}
+
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px -12px rgba(53, 41, 31, 0.18);
+}
+
+/* Scrollbar styling */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -82,8 +272,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background: var(--faded-tan);
   border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-brown);
 }
 
 @media (prefers-reduced-motion: reduce) {

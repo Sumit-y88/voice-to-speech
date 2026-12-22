@@ -6,13 +6,15 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function RegisterPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <header className="flex items-center justify-between px-6 py-4">
-        <BrandLogo />
-        <ThemeToggle />
+    <div className="min-h-screen flex flex-col desk-surface px-4">
+      <header className="pt-4">
+        <div className="dynamic-island mx-auto flex max-w-md items-center justify-between rounded-full px-4 py-2">
+          <BrandLogo variant="light" />
+          <ThemeToggle className="text-[#E3D5BD] hover:text-[#F7F1E6] hover:bg-[#897966]/25" />
+        </div>
       </header>
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <Suspense fallback={<Skeleton className="h-[520px] w-full max-w-md rounded-xl" />}>
+      <main className="flex-1 flex items-center justify-center py-8 sm:py-12">
+        <Suspense fallback={<Skeleton className="h-[520px] w-full max-w-md rounded-sm" />}>
           <AuthForm mode="register" />
         </Suspense>
       </main>

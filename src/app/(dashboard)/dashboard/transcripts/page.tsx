@@ -23,12 +23,14 @@ async function AllTranscriptsContent({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          Transcript Library
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-vintage-burgundy block mb-1">
+          Archive
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
+          My Transcripts
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Search, filter by date or language, and manage all your saved
-          transcripts.
+          Search, filter by date or language, and revisit every saved manuscript.
         </p>
       </div>
 
@@ -46,7 +48,7 @@ export default function AllTranscriptsPage({
   searchParams: Promise<{ q?: string }>;
 }) {
   return (
-    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-2xl" />}>
+    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-sm" />}>
       <AllTranscriptsContent searchParams={searchParams} />
     </Suspense>
   );

@@ -19,42 +19,42 @@ export function AppearanceCard() {
       <CardHeader>
         <CardTitle>Appearance</CardTitle>
         <CardDescription>
-          Choose how VoxNote looks on this device.
+          Choose between handmade parchment and warm espresso folio modes.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 gap-3 max-w-md">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-md">
           <button
             type="button"
-            onClick={() => setTheme("dark")}
+            onClick={() => setTheme("light")}
             className={cn(
-              "flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer",
-              theme === "dark"
-                ? "border-accent bg-accent-subtle/40 text-foreground"
-                : "border-border bg-background/50 text-muted hover:text-foreground"
+              "flex items-center gap-3 rounded-sm border p-3.5 text-left transition-colors cursor-pointer",
+              theme === "light"
+                ? "border-vintage-burgundy bg-vintage-burgundy/10 text-foreground"
+                : "border-faded-tan bg-paper-light/50 text-muted hover:text-foreground hover:bg-antique-cream/60"
             )}
           >
-            <Moon className="h-4 w-4 shrink-0" />
+            <Sun className="h-4 w-4 shrink-0 text-vintage-burgundy" />
             <div>
-              <p className="text-sm font-medium">Dark</p>
-              <p className="text-[11px] opacity-80">Deep charcoal</p>
+              <p className="text-sm font-medium">Parchment</p>
+              <p className="text-[11px] opacity-80">Vintage light paper</p>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => setTheme("light")}
+            onClick={() => setTheme("dark")}
             className={cn(
-              "flex items-center gap-3 rounded-xl border p-3.5 text-left transition-all cursor-pointer",
-              theme === "light"
-                ? "border-accent bg-accent-subtle/40 text-foreground"
-                : "border-border bg-background/50 text-muted hover:text-foreground"
+              "flex items-center gap-3 rounded-sm border p-3.5 text-left transition-colors cursor-pointer",
+              theme === "dark"
+                ? "border-vintage-burgundy bg-vintage-burgundy/10 text-foreground"
+                : "border-faded-tan bg-paper-light/50 text-muted hover:text-foreground hover:bg-antique-cream/60"
             )}
           >
-            <Sun className="h-4 w-4 shrink-0" />
+            <Moon className="h-4 w-4 shrink-0" />
             <div>
-              <p className="text-sm font-medium">Light</p>
-              <p className="text-[11px] opacity-80">Clean neutral</p>
+              <p className="text-sm font-medium">Espresso Folio</p>
+              <p className="text-[11px] opacity-80">Warm evening ink</p>
             </div>
           </button>
         </div>

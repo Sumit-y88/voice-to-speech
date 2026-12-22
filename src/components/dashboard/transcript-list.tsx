@@ -14,20 +14,11 @@ import type { TranscriptRecord } from "@/types";
 import { formatDuration } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 9;
 
 interface TranscriptListProps {
   transcripts: TranscriptRecord[];
@@ -43,7 +34,7 @@ export function TranscriptList({
   transcripts,
   initialSearch = "",
   emptyTitle = "No transcripts found",
-  emptyDescription = "Record audio or upload a file to create your first transcript.",
+  emptyDescription = "Record audio or upload a file to create your first manuscript.",
   showFilters = true,
 }: TranscriptListProps) {
   const { toast } = useToast();
@@ -98,27 +89,33 @@ export function TranscriptList({
 
   const handleCopyText = async (text: string) => {
     await navigator.clipboard.writeText(text);
-    toast.success("Transcript copied");
+    toast.success("Transcript copied to clipboard");
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {showFilters && (
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
             <Input
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter transcripts..."
-              className="pl-9 h-9"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search manuscripts..."
+              className="pl-9 h-10 bg-ivory"
             />
           </div>
           <select
             value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value as DateFilter)}
+            onChange={(e) => {
+              setDateFilter(e.target.value as DateFilter);
+              setPage(1);
+            }}
             aria-label="Filter by date"
-            className="h-9 rounded-md border border-border bg-surface px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-strong"
+            className="h-10 rounded-sm border border-faded-tan bg-ivory px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vintage-burgundy/50"
           >
             <option value="all">All dates</option>
             <option value="today">Today</option>
@@ -127,9 +124,12 @@ export function TranscriptList({
           </select>
           <select
             value={languageFilter}
-            onChange={(e) => setLanguageFilter(e.target.value)}
+            onChange={(e) => {
+              setLanguageFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filter by language"
-            className="h-9 rounded-md border border-border bg-surface px-3 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-strong"
+            className="h-10 rounded-sm border border-faded-tan bg-ivory px-3 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vintage-burgundy/50"
           >
             {languages.map((lang) => (
               <option key={lang} value={lang}>
@@ -141,112 +141,126 @@ export function TranscriptList({
       )}
 
       {filtered.length === 0 ? (
-        <Card className="p-12 text-center border-dashed">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-lg bg-surface-elevated text-muted mb-3">
+        <div className="rounded-sm border border-dashed border-faded-tan bg-ivory/80 p-12 text-center space-y-2">
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-sm bg-antique-cream border border-faded-tan text-vintage-burgundy mb-2">
             <FileAudio className="h-5 w-5" />
           </div>
-          <h3 className="text-sm font-semibold text-foreground">{emptyTitle}</h3>
-          <p className="mt-1 text-xs text-muted max-w-md mx-auto">
+          <h3 className="font-display text-2xl font-semibold text-foreground">
+            {emptyTitle}
+          </h3>
+          <p className="text-sm text-muted max-w-md mx-auto">
             {emptyDescription}
           </p>
-        </Card>
+        </div>
       ) : (
-        <div className="space-y-3">
-          <Card className="overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Transcript</TableHead>
-                  <TableHead className="hidden sm:table-cell">Language</TableHead>
-                  <TableHead className="hidden md:table-cell">Duration</TableHead>
-                  <TableHead>AI Status</TableHead>
-                  <TableHead className="hidden lg:table-cell">Created</TableHead>
-                  <TableHead className="text-right w-14">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {paginated.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className="max-w-[300px]">
-                      <Link
-                        href={`/transcripts/${item.id}`}
-                        className="group block space-y-0.5"
-                      >
-                        <div className="flex items-center gap-1.5 font-medium text-foreground group-hover:underline">
-                          {item.isFavorite && (
-                            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                          )}
-                          <span className="truncate">{item.title}</span>
-                        </div>
-                        <p className="text-xs text-muted truncate">
-                          {item.transcriptionText}
-                        </p>
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 items-stretch">
+            {paginated.map((item, idx) => {
+              const wordCount = item.transcriptionText
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean).length;
+              const excerpt =
+                (item.summary?.shortSummary || item.transcriptionText).slice(
+                  0,
+                  140
+                ) || "Open this manuscript to inspect the transcript.";
+
+              return (
+                <article
+                  key={item.id}
+                  className={`card-lift h-full rounded-sm border border-faded-tan p-5 shadow-[0_6px_18px_-8px_rgba(53,41,31,0.12)] flex flex-col justify-between gap-4 ${
+                    idx % 2 === 1 ? "bg-paper-light/60 hover:bg-ivory" : "bg-ivory hover:bg-paper-light/70"
+                  }`}
+                >
+                  <header className="flex items-start justify-between gap-2">
+                    <Link
+                      href={`/transcripts/${item.id}`}
+                      className="min-w-0 flex-1 space-y-1 group"
+                    >
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted">
+                          {item.language}
+                        </span>
+                        <Badge
+                          variant={
+                            item.aiStatus === "completed"
+                              ? "success"
+                              : "secondary"
+                          }
+                          className="px-2 py-0 text-[10px]"
+                        >
+                          {item.aiStatus === "completed" ? "Analyzed" : "Ready"}
+                        </Badge>
+                        {item.isFavorite && (
+                          <Star className="h-3 w-3 fill-vintage-burgundy text-vintage-burgundy shrink-0" />
+                        )}
+                      </div>
+                      <h3 className="font-display text-xl font-semibold text-foreground leading-snug line-clamp-2 group-hover:text-vintage-burgundy transition-colors">
+                        {item.title}
+                      </h3>
+                    </Link>
+
+                    <DropdownMenu
+                      trigger={
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 shrink-0"
+                          aria-label="Transcript actions"
+                        >
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
+                      }
+                    >
+                      <Link href={`/transcripts/${item.id}`}>
+                        <DropdownMenuItem>
+                          <ExternalLink className="h-3.5 w-3.5 text-muted" />
+                          Open workspace
+                        </DropdownMenuItem>
                       </Link>
-                    </TableCell>
-                    <TableCell className="hidden sm:table-cell uppercase text-xs text-muted">
-                      {item.language}
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell font-mono text-xs text-muted">
-                      {formatDuration(item.duration)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={
-                          item.aiStatus === "completed" ? "success" : "secondary"
+                      <DropdownMenuItem
+                        onClick={() =>
+                          void handleCopyText(item.transcriptionText)
                         }
                       >
-                        {item.aiStatus === "completed" ? "Analyzed" : "Ready"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell text-xs text-muted">
+                        <Copy className="h-3.5 w-3.5 text-muted" />
+                        Copy transcript
+                      </DropdownMenuItem>
+                    </DropdownMenu>
+                  </header>
+
+                  <Link href={`/transcripts/${item.id}`} className="flex-1 block">
+                    <p className="text-[13px] text-muted leading-relaxed line-clamp-3">
+                      {excerpt}
+                    </p>
+                  </Link>
+
+                  <footer className="flex items-center justify-between gap-2 pt-3 border-t border-faded-tan font-mono text-[11px] text-muted tabular-nums">
+                    <span>
                       {new Date(item.createdAt).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
                         year: "numeric",
                       })}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu
-                        trigger={
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label="Transcript actions"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        }
-                      >
-                        <Link href={`/transcripts/${item.id}`}>
-                          <DropdownMenuItem>
-                            <ExternalLink className="h-3.5 w-3.5 text-muted" />
-                            Open workspace
-                          </DropdownMenuItem>
-                        </Link>
-                        <DropdownMenuItem
-                          onClick={() =>
-                            void handleCopyText(item.transcriptionText)
-                          }
-                        >
-                          <Copy className="h-3.5 w-3.5 text-muted" />
-                          Copy transcript
-                        </DropdownMenuItem>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Card>
+                    </span>
+                    <span>
+                      {formatDuration(item.duration)} · {wordCount}w
+                    </span>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
 
           {totalPages > 1 && (
-            <div className="flex items-center justify-between text-xs text-muted">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 font-mono text-xs text-muted tabular-nums">
               <span>
                 Page {safePage} of {totalPages} ({filtered.length} total)
               </span>
               <div className="flex items-center gap-2">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
@@ -254,7 +268,7 @@ export function TranscriptList({
                   Previous
                 </Button>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   disabled={safePage >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}

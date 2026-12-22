@@ -64,26 +64,26 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             role="status"
             className={cn(
-              "pointer-events-auto flex items-start gap-3 rounded-xl border bg-surface p-3.5 shadow-lg transition-all",
-              item.variant === "success" && "border-emerald-500/35",
-              item.variant === "error" && "border-red-500/35",
-              item.variant === "info" && "border-accent/35"
+              "pointer-events-auto flex items-start gap-3 rounded-sm border bg-[#35291F] text-[#F7F1E6] p-3.5 shadow-[0_12px_28px_-8px_rgba(53,41,31,0.45)] transition-all",
+              item.variant === "success" && "border-[#737451]",
+              item.variant === "error" && "border-[#873F38]",
+              item.variant === "info" && "border-[#897966]"
             )}
           >
             {item.variant === "success" && (
-              <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+              <CheckCircle2 className="h-4 w-4 text-[#a9ab81] shrink-0 mt-0.5" />
             )}
             {item.variant === "error" && (
-              <AlertCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
+              <AlertCircle className="h-4 w-4 text-[#e08b82] shrink-0 mt-0.5" />
             )}
             {item.variant === "info" && (
-              <Info className="h-4 w-4 text-accent shrink-0 mt-0.5" />
+              <Info className="h-4 w-4 text-[#E3D5BD] shrink-0 mt-0.5" />
             )}
 
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-foreground">{item.title}</p>
+              <p className="text-sm font-medium text-[#F7F1E6]">{item.title}</p>
               {item.description && (
-                <p className="mt-0.5 text-xs text-muted">{item.description}</p>
+                <p className="mt-0.5 text-xs text-[#E3D5BD]/90">{item.description}</p>
               )}
             </div>
 
@@ -91,7 +91,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={() => dismiss(item.id)}
               aria-label="Dismiss notification"
-              className="rounded-md p-1 text-muted hover:text-foreground cursor-pointer"
+              className="rounded-sm p-1 text-[#E3D5BD]/80 hover:text-[#F7F1E6] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>

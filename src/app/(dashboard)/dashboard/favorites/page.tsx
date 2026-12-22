@@ -18,17 +18,20 @@ async function FavoritesContent() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-vintage-burgundy block mb-1">
+          Pinned Folios
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
           Favorites
         </h1>
         <p className="mt-1 text-sm text-muted">
-          Quick access to your starred recordings and meeting notes.
+          Quick access to your bookmarked recordings and meeting notes.
         </p>
       </div>
 
       <TranscriptList
         transcripts={favorites}
-        emptyTitle="No favorite transcripts yet"
+        emptyTitle="No favorite folios yet"
         emptyDescription="Star a transcript from its workspace to pin it here."
       />
     </div>
@@ -37,7 +40,7 @@ async function FavoritesContent() {
 
 export default function FavoritesPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-xl" />}>
+    <Suspense fallback={<Skeleton className="h-[420px] w-full rounded-sm" />}>
       <FavoritesContent />
     </Suspense>
   );

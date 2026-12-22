@@ -135,214 +135,219 @@ export function AuthForm({ mode }: AuthFormProps) {
   const isBusy = isSubmitting || oauthLoading !== null;
 
   return (
-    <Card className="w-full max-w-md border-border bg-surface">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-xl">
-          {isRegister ? "Create your VoxNote account" : "Welcome back"}
-        </CardTitle>
-        <CardDescription>
-          {isRegister
-            ? "Start recording, transcribing, and analyzing voice notes."
-            : "Sign in to access your transcripts and AI workspace."}
-        </CardDescription>
-      </CardHeader>
+    <div className="w-full max-w-md paper-stack">
+      <Card className="relative z-10 w-full border-faded-tan bg-ivory">
+        <CardHeader className="space-y-1.5 border-b border-faded-tan/80 pb-5">
+          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-vintage-burgundy">
+            {isRegister ? "New Folio Registration" : "Return to Your Desk"}
+          </span>
+          <CardTitle className="text-2xl sm:text-3xl">
+            {isRegister ? "Create your VoNote account" : "Welcome back"}
+          </CardTitle>
+          <CardDescription>
+            {isRegister
+              ? "Begin preserving your spoken thoughts in ink."
+              : "Sign in to open your transcripts and writing desk."}
+          </CardDescription>
+        </CardHeader>
 
-      <CardContent className="space-y-4">
-        {serverError && (
-          <div
-            role="alert"
-            className="flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400"
-          >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{serverError}</span>
-          </div>
-        )}
-
-        {/* OAuth Providers */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isBusy}
-            onClick={() => void handleOAuthSignIn("google")}
-          >
-            {oauthLoading === "google" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <GoogleIcon />
-            )}
-            Google
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isBusy}
-            onClick={() => void handleOAuthSignIn("github")}
-          >
-            {oauthLoading === "github" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <GitHubIcon />
-            )}
-            GitHub
-          </Button>
-        </div>
-
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-border" />
-          </div>
-          <div className="relative flex justify-center text-[11px] uppercase">
-            <span className="bg-surface px-2 text-muted">
-              Or continue with email
-            </span>
-          </div>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
-          {isRegister && (
-            <div className="space-y-1.5">
-              <label htmlFor="name" className="text-sm font-medium text-foreground">
-                Full name
-              </label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="Alex Rivera"
-                autoComplete="name"
-                {...register("name")}
-              />
-              {registerErrors.name?.message && (
-                <p className="text-xs text-red-400">{registerErrors.name.message}</p>
-              )}
+        <CardContent className="space-y-4 pt-5">
+          {serverError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-sm border border-danger/35 bg-danger/10 p-3 text-sm text-danger"
+            >
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{serverError}</span>
             </div>
           )}
 
-          <div className="space-y-1.5">
-            <label htmlFor="email" className="text-sm font-medium text-foreground">
-              Email address
-            </label>
-            <Input
-              id="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              {...register("email")}
-            />
-            {errors.email?.message && (
-              <p className="text-xs text-red-400">{errors.email.message}</p>
-            )}
+          {/* OAuth Providers */}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isBusy}
+              onClick={() => void handleOAuthSignIn("google")}
+            >
+              {oauthLoading === "google" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <GoogleIcon />
+              )}
+              Google
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isBusy}
+              onClick={() => void handleOAuthSignIn("github")}
+            >
+              {oauthLoading === "github" ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <GitHubIcon />
+              )}
+              GitHub
+            </Button>
           </div>
 
-          <div className="space-y-1.5">
-            <label htmlFor="password" className="text-sm font-medium text-foreground">
-              Password
-            </label>
-            <div className="relative">
-              <Input
-                id="password"
-                type={showPassword ? "text" : "password"}
-                placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
-                autoComplete={isRegister ? "new-password" : "current-password"}
-                className="pr-10"
-                {...register("password")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground cursor-pointer"
-              >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
+          <div className="relative py-1">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t border-faded-tan" />
             </div>
-            {errors.password?.message && (
-              <p className="text-xs text-red-400">{errors.password.message}</p>
-            )}
+            <div className="relative flex justify-center text-[10px] font-semibold uppercase tracking-[0.14em]">
+              <span className="bg-ivory px-3 text-muted">
+                Or continue with email
+              </span>
+            </div>
           </div>
 
-          {isRegister && (
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            {isRegister && (
+              <div className="space-y-1.5">
+                <label htmlFor="name" className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                  Full name
+                </label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="Alex Rivera"
+                  autoComplete="name"
+                  {...register("name")}
+                />
+                {registerErrors.name?.message && (
+                  <p className="text-xs text-danger">{registerErrors.name.message}</p>
+                )}
+              </div>
+            )}
+
             <div className="space-y-1.5">
-              <label
-                htmlFor="confirmPassword"
-                className="text-sm font-medium text-foreground"
-              >
-                Confirm password
+              <label htmlFor="email" className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                Email address
+              </label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                autoComplete="email"
+                {...register("email")}
+              />
+              {errors.email?.message && (
+                <p className="text-xs text-danger">{errors.email.message}</p>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <label htmlFor="password" className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                Password
               </label>
               <div className="relative">
                 <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
-                  placeholder="Re-enter your password"
-                  autoComplete="new-password"
+                  id="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder={isRegister ? "At least 8 characters" : "Enter your password"}
+                  autoComplete={isRegister ? "new-password" : "current-password"}
                   className="pr-10"
-                  {...register("confirmPassword")}
+                  {...register("password")}
                 />
                 <button
                   type="button"
-                  onClick={() => setShowConfirmPassword((prev) => !prev)}
-                  aria-label={
-                    showConfirmPassword ? "Hide confirm password" : "Show confirm password"
-                  }
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground cursor-pointer"
                 >
-                  {showConfirmPassword ? (
+                  {showPassword ? (
                     <EyeOff className="h-4 w-4" />
                   ) : (
                     <Eye className="h-4 w-4" />
                   )}
                 </button>
               </div>
-              {registerErrors.confirmPassword?.message && (
-                <p className="text-xs text-red-400">
-                  {registerErrors.confirmPassword.message}
-                </p>
+              {errors.password?.message && (
+                <p className="text-xs text-danger">{errors.password.message}</p>
               )}
             </div>
-          )}
 
-          <Button type="submit" className="w-full" disabled={isBusy}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {isRegister ? "Creating account..." : "Signing in..."}
-              </>
-            ) : isRegister ? (
-              "Create account"
-            ) : (
-              "Sign in"
+            {isRegister && (
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="confirmPassword"
+                  className="text-xs font-semibold uppercase tracking-[0.08em] text-muted"
+                >
+                  Confirm password
+                </label>
+                <div className="relative">
+                  <Input
+                    id="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Re-enter your password"
+                    autoComplete="new-password"
+                    className="pr-10"
+                    {...register("confirmPassword")}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword ? "Hide confirm password" : "Show confirm password"
+                    }
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground cursor-pointer"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+                {registerErrors.confirmPassword?.message && (
+                  <p className="text-xs text-danger">
+                    {registerErrors.confirmPassword.message}
+                  </p>
+                )}
+              </div>
             )}
-          </Button>
-        </form>
 
-        <p className="pt-1 text-center text-sm text-muted">
-          {isRegister ? (
-            <>
-              Already have an account?{" "}
-              <Link
-                href="/login"
-                className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
-              >
-                Sign in
-              </Link>
-            </>
-          ) : (
-            <>
-              Don&apos;t have an account?{" "}
-              <Link
-                href="/register"
-                className="font-medium text-foreground underline underline-offset-4 hover:opacity-80"
-              >
-                Create one
-              </Link>
-            </>
-          )}
-        </p>
-      </CardContent>
-    </Card>
+            <Button type="submit" className="w-full" size="lg" disabled={isBusy}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {isRegister ? "Creating account..." : "Signing in..."}
+                </>
+              ) : isRegister ? (
+                "Create account"
+              ) : (
+                "Sign in"
+              )}
+            </Button>
+          </form>
+
+          <p className="pt-2 text-center text-sm text-muted border-t border-faded-tan/70">
+            {isRegister ? (
+              <>
+                Already have a folio?{" "}
+                <Link
+                  href="/login"
+                  className="font-medium text-vintage-burgundy underline underline-offset-4 hover:text-foreground"
+                >
+                  Sign in
+                </Link>
+              </>
+            ) : (
+              <>
+                New to VoNote?{" "}
+                <Link
+                  href="/register"
+                  className="font-medium text-vintage-burgundy underline underline-offset-4 hover:text-foreground"
+                >
+                  Create an account
+                </Link>
+              </>
+            )}
+          </p>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
