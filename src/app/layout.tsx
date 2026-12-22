@@ -30,8 +30,8 @@ const courierPrime = Courier_Prime({
 
 export const metadata: Metadata = {
   title: {
-    default: "VoNote — Speak naturally. Let the ink remember.",
-    template: "%s | VoNote",
+    default: "VoxNote — Speak naturally. Let the ink remember.",
+    template: "%s | VoxNote",
   },
   description:
     "A vintage editorial AI voice workspace. Record, transcribe, summarize, extract action items, and converse with your spoken thoughts preserved in ink.",

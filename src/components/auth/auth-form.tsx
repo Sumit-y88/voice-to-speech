@@ -142,7 +142,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             {isRegister ? "New Folio Registration" : "Return to Your Desk"}
           </span>
           <CardTitle className="text-2xl sm:text-3xl">
-            {isRegister ? "Create your VoNote account" : "Welcome back"}
+            {isRegister ? "Create your VoxNote account" : "Welcome back"}
           </CardTitle>
           <CardDescription>
             {isRegister
@@ -336,7 +336,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               </>
             ) : (
               <>
-                New to VoNote?{" "}
+                New to VoxNote?{" "}
                 <Link
                   href="/register"
                   className="font-medium text-vintage-burgundy underline underline-offset-4 hover:text-foreground"

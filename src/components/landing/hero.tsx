@@ -34,7 +34,7 @@ export function LandingHero() {
           </h1>
 
           <p className="mt-4 text-sm sm:text-base text-muted leading-relaxed max-w-2xl mx-auto text-pretty">
-            Speak naturally in English, Hindi, or Hinglish. VoNote transcribes
+            Speak naturally in English, Hindi, or Hinglish. VoxNote transcribes
             every word onto a quiet typewriter page, polishes phrasing, extracts
             summaries and action items, and keeps your archive searchable.
           </p>

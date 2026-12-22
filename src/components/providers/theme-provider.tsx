@@ -12,7 +12,7 @@ interface ThemeContextValue {
 
 const ThemeContext = React.createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "vonote-theme";
+const STORAGE_KEY = "voxnote-theme";
 const listeners = new Set<() => void>();
 
 function getSnapshot(): Theme {

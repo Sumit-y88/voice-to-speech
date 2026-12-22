@@ -183,7 +183,7 @@ export function LandingFeatures() {
               III · Process
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-foreground">
-              How VoNote preserves a thought
+              How VoxNote preserves a thought
             </h2>
             <p className="mt-3 text-muted text-sm sm:text-base">
               Three quiet steps from microphone capture to lasting manuscript.

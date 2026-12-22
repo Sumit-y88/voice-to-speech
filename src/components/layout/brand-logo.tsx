@@ -53,7 +53,7 @@ export function BrandLogo({
           isLight ? "text-[#F7F1E6]" : "text-foreground"
         )}
       >
-        VoNote
+        VoxNote
       </span>
     </Link>
   );

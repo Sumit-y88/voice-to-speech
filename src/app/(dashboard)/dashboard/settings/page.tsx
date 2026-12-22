@@ -43,12 +43,12 @@ async function SettingsContent() {
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <Avatar
-              name={session.user.name ?? "VoNote Writer"}
+              name={session.user.name ?? "VoxNote Writer"}
               className="h-10 w-10 text-sm bg-vintage-burgundy text-[#F7F1E6]"
             />
             <div className="min-w-0">
               <CardTitle className="truncate">
-                {session.user.name ?? "VoNote Writer"}
+                {session.user.name ?? "VoxNote Writer"}
               </CardTitle>
               <CardDescription className="truncate">
                 {session.user.email}

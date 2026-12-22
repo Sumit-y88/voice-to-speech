@@ -39,7 +39,7 @@ export function LandingFooter() {
         <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted text-center sm:text-left">
           <BrandLogo />
           <p className="font-display italic text-sm text-foreground">
-            “Speak naturally. Let the ink remember.” — VoNote Folio
+            “Speak naturally. Let the ink remember.” — VoxNote Folio
           </p>
         </div>
       </div>

@@ -246,7 +246,7 @@ export function DashboardShell({
             “Speak naturally. Let the ink remember.”
           </p>
           <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted mt-1">
-            VoNote Folio
+            VoxNote Folio
           </p>
         </div>
       </div>

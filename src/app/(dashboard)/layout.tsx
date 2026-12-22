@@ -14,7 +14,7 @@ async function AuthenticatedShell({ children }: { children: React.ReactNode }) {
 
   return (
     <DashboardShell
-      userName={session.user.name ?? "VoNote Writer"}
+      userName={session.user.name ?? "VoxNote Writer"}
       userEmail={session.user.email ?? ""}
       transcriptCount={transcripts.length}
     >
